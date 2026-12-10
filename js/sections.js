@@ -1,6 +1,31 @@
 // Motion below the hero: blocks appear on scroll, chart bars grow, case figures count down.
 // Independent of hero.js, so the sections still show if the 3D intro fails.
 
+// Phones: the hero fills the first screen, so on a tall screen there is spare height
+// between the copy and the cube band. Half of it goes above the cubes, half between the
+// cubes and the button: --cube-lift raises the band (the still in site.css, the live
+// scene through window.heroCubeLift in hero.js). Other screens: no lift.
+(() => {
+  const hero = document.querySelector('.hero');
+  const canvas = document.getElementById('hero-canvas');
+  const sub = document.querySelector('.hero-sub');
+  if (!hero || !canvas || !sub) return;
+  const phone = window.matchMedia('(max-width: 760px)');
+  window.heroCubeLift = () => {
+    let lift = 0;
+    if (phone.matches) {
+      const top = canvas.getBoundingClientRect().top;
+      const copyEnd = sub.getBoundingClientRect().bottom - top + 28;
+      const band = 0.594 * canvas.clientWidth;
+      lift = Math.max(0, Math.round((canvas.clientHeight - copyEnd - band) / 2));
+    }
+    hero.style.setProperty('--cube-lift', lift + 'px');
+    return lift;
+  };
+  window.heroCubeLift();
+  new ResizeObserver(() => window.heroCubeLift()).observe(canvas);
+})();
+
 // The fixed top bar gets its backing strip once the page is scrolled.
 (() => {
   const bar = document.querySelector('.bar');
@@ -57,8 +82,12 @@
     let text = '';
     try { text = new URL(tg).searchParams.get('text') || ''; } catch (e) { /* plain link */ }
     const mail = 'mailto:' + MAIL + (text ? '?subject=' + encodeURIComponent(text) : '');
-    pop.innerHTML = '<a target="_blank" rel="noopener">Написать в&nbsp;Telegram</a>' +
-      '<a>Написать на&nbsp;почту<span>' + MAIL + '</span></a>';
+    // Icons as in the earlier Lovable build (lucide "send" and "mail", ISC licence).
+    const ic = (d) => '<span class="cp-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + d + '</svg></span>';
+    const tgIc = ic('<path d="M14.5 21.7a.5.5 0 0 0 .9 0l6.6-19a.5.5 0 0 0-.7-.6l-19 6.5a.5.5 0 0 0 0 .9l7.9 3.2a2 2 0 0 1 1.1 1.1z"/><path d="M21.9 2.1 10.9 13.1"/>');
+    const mailIc = ic('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-9 5.7a2 2 0 0 1-2 0L2 7"/>');
+    pop.innerHTML = '<a target="_blank" rel="noopener">' + tgIc + '<span class="cp-tx">Написать в&nbsp;Telegram<small>@DimitrovaOlga</small></span></a>' +
+      '<a>' + mailIc + '<span class="cp-tx">Написать на&nbsp;почту<small>' + MAIL + '</small></span></a>';
     pop.children[0].href = tg;
     pop.children[1].href = mail;
     pop.hidden = false;

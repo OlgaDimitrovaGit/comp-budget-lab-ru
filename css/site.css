@@ -860,7 +860,7 @@ main .btn:active { transform: scale(0.97); }
    to its still (.hero-still) with reduced motion or on a weak device. The hero still
    scales with width and sits on the hero bottom, as the camera does in hero.js. */
 .stills [data-intro], .stills [data-line] { visibility: visible; }
-.hero-still .hero-canvas { background: url(../img/still-hero.webp?v=1128) no-repeat left 0 bottom / 100% auto; }
+.hero-still .hero-canvas { background: url(../img/still-hero.webp?v=1128) no-repeat left 0 bottom var(--cube-lift, 0px) / 100% auto; }
 .stills .cases-canvas { background: url(../img/still-cases.webp) no-repeat center / 100% 100%; }
 .stills .step-cube svg, .stills .step-cube::after { display: none; }
 .stills .step-cube::before { content: ""; position: absolute; left: -8px; top: -16px; bottom: 0; width: 88px; background: no-repeat center / 100% 100%; }
@@ -873,9 +873,13 @@ main .btn:active { transform: scale(0.97); }
    the pressed button (fixed to the viewport, so cards and sections never clip it). */
 .contact-pop { display: none; }
 .contact-pop:not([hidden]) { display: grid; position: fixed; z-index: 50; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px oklch(0.2 0.02 286 / 0.06), 0 18px 40px -16px oklch(0.35 0.03 286 / 0.28); }
-.contact-pop a { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 6px 14px; border-radius: 10px; color: var(--ink); font-size: 16px; font-weight: 500; line-height: 1.25; text-align: left; }
+.contact-pop a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 10px; color: var(--ink); font-size: 16px; font-weight: 500; line-height: 1.25; text-align: left; }
 .contact-pop a + a { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
-.contact-pop a span { color: var(--muted); font-size: 13px; font-weight: 400; }
+.cp-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f2f2f6; }
+.cp-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cp-tx { display: flex; flex-direction: column; }
+.cp-tx small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.contact-pop a:hover .cp-ic, .contact-pop a:active .cp-ic { background: #fff; }
 .contact-pop a:active, .contact-pop a:hover { background: #f2f2f6; }
 .contact-pop a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
@@ -913,4 +917,12 @@ main .btn:active { transform: scale(0.97); }
   .svc-pane .sc-label { font-size: 12px; }
   /* Section headings step below the hero H1 (29px on a 390 phone), not above it. */
   h2 { font-size: 28px; }
+}
+
+/* Phones: the hero fills the first screen, so the next section does not peek in under the
+   button (owner, 10.12). The button sits at the bottom; sections.js splits the spare height
+   above and below the cubes (--cube-lift). */
+@media (max-width: 760px) {
+  .hero { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  .hero-copy { flex: 1 0 auto; }
 }

@@ -284,7 +284,10 @@ function createScene(canvas) {
     const viewW = width / scale;
     const viewH = height / scale;
     const offsetX = (phone ? 1535 : PAGE.w) - viewW;
-    const offsetY = phone ? 790 - (height - 24) / scale : 0;
+    // Phones raise the band by --cube-lift (sections.js), so a tall screen's spare height
+    // splits above and below the cubes.
+    const lift = phone && window.heroCubeLift ? window.heroCubeLift() : 0;
+    const offsetY = phone ? 790 - (height - 24 - lift) / scale : 0;
     camera.setViewOffset(PAGE.w, PAGE.h, offsetX, offsetY, viewW, viewH);
     flatCamera.left = offsetX;
     flatCamera.right = offsetX + viewW;
