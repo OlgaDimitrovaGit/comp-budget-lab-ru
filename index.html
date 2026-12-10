@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="vendor/inter/inter-cyrillic-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 10 16 17 3 10z' fill='%23c4c5d5'/%3E%3Cpath d='M3 10 16 17v12L3 22z' fill='%238f8fa3'/%3E%3Cpath d='M29 10 16 17v12l13-7z' fill='%23000'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/site.css?v=1128x">
+<link rel="stylesheet" href="css/site.css?v=1210b">
 <script>
   // Hide animated elements until the intro starts; show them anyway if scripts fail.
   document.documentElement.classList.add('js');
@@ -47,7 +47,11 @@
       <a href="#tools" data-intro="drop">Открытые инструменты</a>
       <a href="#faq" data-intro="drop">Вопросы</a>
     </nav>
-    <a class="btn btn-small" data-intro="drop" href="mailto:compbudgetlab@yandex.ru">Напишите нам</a>
+    <a class="btn btn-small" data-intro="drop" data-contact="contact-pop" href="mailto:compbudgetlab@yandex.ru">Напишите нам</a>
+    <div class="contact-pop" id="contact-pop" hidden>
+      <a href="https://t.me/DimitrovaOlga?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D1%83%20%D0%BF%D0%BE%20%D0%A4%D0%9E%D0%A2" target="_blank" rel="noopener">Написать в&nbsp;Telegram</a>
+      <a href="mailto:compbudgetlab@yandex.ru">Написать на&nbsp;почту<span>compbudgetlab@yandex.ru</span></a>
+    </div>
   </header>
 
   <div class="hero-copy">
@@ -59,7 +63,11 @@
     <p class="hero-sub" data-intro="note">Показываем, где затраты на&nbsp;персонал<br> растут быстрее выручки,<br> помогаем бизнесу увеличить&nbsp;рентабельность</p>
   </div>
 
-  <div class="hero-cta"><a class="btn btn-main" data-intro="pill" href="https://t.me/DimitrovaOlga?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D1%83%20%D0%BF%D0%BE%20%D0%A4%D0%9E%D0%A2" target="_blank" rel="noopener"><span>Обсудить задачу в&nbsp;Telegram</span></a>
+  <div class="hero-cta"><a class="btn btn-main" data-intro="pill" data-contact="contact-pop-hero" href="https://t.me/DimitrovaOlga?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D1%83%20%D0%BF%D0%BE%20%D0%A4%D0%9E%D0%A2" target="_blank" rel="noopener"><span>Обсудить задачу</span></a>
+    <div class="contact-pop contact-pop-up" id="contact-pop-hero" hidden>
+      <a href="https://t.me/DimitrovaOlga?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D1%83%20%D0%BF%D0%BE%20%D0%A4%D0%9E%D0%A2" target="_blank" rel="noopener">Написать в&nbsp;Telegram</a>
+      <a href="mailto:compbudgetlab@yandex.ru">Написать на&nbsp;почту<span>compbudgetlab@yandex.ru</span></a>
+    </div>
     <p class="mail-or" data-intro="fade">Или напишите нам на&nbsp;<a href="mailto:compbudgetlab@yandex.ru">compbudgetlab@yandex.ru</a></p></div>
 
 </section>
@@ -80,7 +88,7 @@
         <p class="lede reveal">С&nbsp;чем к&nbsp;нам приходят</p>
         <div class="svc-list reveal" role="tablist" aria-label="Ситуации клиентов" aria-orientation="vertical">
         <button class="svc-it" type="button" role="tab" id="svc-tab-0" aria-controls="svc-pane-0" aria-selected="true" tabindex="0"><svg class="svc-cube" viewBox="0 0 40 42" aria-hidden="true" focusable="false"><g stroke-linejoin="round" stroke-width="1.6"><path d="M20 1 39 10.5 20 20 1 10.5Z" fill="url(#svc-top)" stroke="url(#svc-top)"/><path d="M1 10.5 20 20 20 41 1 31.5Z" fill="url(#svc-left)" stroke="url(#svc-left)"/><path d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-sil)" stroke="url(#svc-sil)"/><path class="svc-gold" d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-goldg)" stroke="url(#svc-goldg)"/></g><path d="M20 20 39 10.5" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></svg><span>ФОТ растёт быстрее выручки</span><svg class="svc-arr" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M0 6h20M15 1l5 5-5 5"/></svg><svg class="svc-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button>
-        <button class="svc-it" type="button" role="tab" id="svc-tab-1" aria-controls="svc-pane-1" aria-selected="false" tabindex="-1"><svg class="svc-cube" viewBox="0 0 40 42" aria-hidden="true" focusable="false"><g stroke-linejoin="round" stroke-width="1.6"><path d="M20 1 39 10.5 20 20 1 10.5Z" fill="url(#svc-top)" stroke="url(#svc-top)"/><path d="M1 10.5 20 20 20 41 1 31.5Z" fill="url(#svc-left)" stroke="url(#svc-left)"/><path d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-sil)" stroke="url(#svc-sil)"/><path class="svc-gold" d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-goldg)" stroke="url(#svc-goldg)"/></g><path d="M20 20 39 10.5" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></svg><span>Сотрудники пробуют нейросети, а&nbsp;правил для&nbsp;персональных данных&nbsp;нет</span><svg class="svc-arr" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M0 6h20M15 1l5 5-5 5"/></svg><svg class="svc-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button>
+        <button class="svc-it" type="button" role="tab" id="svc-tab-1" aria-controls="svc-pane-1" aria-selected="false" tabindex="-1"><svg class="svc-cube" viewBox="0 0 40 42" aria-hidden="true" focusable="false"><g stroke-linejoin="round" stroke-width="1.6"><path d="M20 1 39 10.5 20 20 1 10.5Z" fill="url(#svc-top)" stroke="url(#svc-top)"/><path d="M1 10.5 20 20 20 41 1 31.5Z" fill="url(#svc-left)" stroke="url(#svc-left)"/><path d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-sil)" stroke="url(#svc-sil)"/><path class="svc-gold" d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-goldg)" stroke="url(#svc-goldg)"/></g><path d="M20 20 39 10.5" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></svg><span>Сотрудники пробуют нейросети, а&nbsp;правил защиты данных&nbsp;нет</span><svg class="svc-arr" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M0 6h20M15 1l5 5-5 5"/></svg><svg class="svc-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button>
         <button class="svc-it" type="button" role="tab" id="svc-tab-2" aria-controls="svc-pane-2" aria-selected="false" tabindex="-1"><svg class="svc-cube" viewBox="0 0 40 42" aria-hidden="true" focusable="false"><g stroke-linejoin="round" stroke-width="1.6"><path d="M20 1 39 10.5 20 20 1 10.5Z" fill="url(#svc-top)" stroke="url(#svc-top)"/><path d="M1 10.5 20 20 20 41 1 31.5Z" fill="url(#svc-left)" stroke="url(#svc-left)"/><path d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-sil)" stroke="url(#svc-sil)"/><path class="svc-gold" d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-goldg)" stroke="url(#svc-goldg)"/></g><path d="M20 20 39 10.5" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></svg><span>Бюджет ФОТ на&nbsp;следующий&nbsp;год</span><svg class="svc-arr" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M0 6h20M15 1l5 5-5 5"/></svg><svg class="svc-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button>
         <button class="svc-it" type="button" role="tab" id="svc-tab-3" aria-controls="svc-pane-3" aria-selected="false" tabindex="-1"><svg class="svc-cube" viewBox="0 0 40 42" aria-hidden="true" focusable="false"><g stroke-linejoin="round" stroke-width="1.6"><path d="M20 1 39 10.5 20 20 1 10.5Z" fill="url(#svc-top)" stroke="url(#svc-top)"/><path d="M1 10.5 20 20 20 41 1 31.5Z" fill="url(#svc-left)" stroke="url(#svc-left)"/><path d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-sil)" stroke="url(#svc-sil)"/><path class="svc-gold" d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-goldg)" stroke="url(#svc-goldg)"/></g><path d="M20 20 39 10.5" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></svg><span>Премии растут, даже&nbsp;когда продажи стоят на&nbsp;месте</span><svg class="svc-arr" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M0 6h20M15 1l5 5-5 5"/></svg><svg class="svc-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button>
         <button class="svc-it" type="button" role="tab" id="svc-tab-4" aria-controls="svc-pane-4" aria-selected="false" tabindex="-1"><svg class="svc-cube" viewBox="0 0 40 42" aria-hidden="true" focusable="false"><g stroke-linejoin="round" stroke-width="1.6"><path d="M20 1 39 10.5 20 20 1 10.5Z" fill="url(#svc-top)" stroke="url(#svc-top)"/><path d="M1 10.5 20 20 20 41 1 31.5Z" fill="url(#svc-left)" stroke="url(#svc-left)"/><path d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-sil)" stroke="url(#svc-sil)"/><path class="svc-gold" d="M20 20 39 10.5 39 31.5 20 41Z" fill="url(#svc-goldg)" stroke="url(#svc-goldg)"/></g><path d="M20 20 39 10.5" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></svg><span>Анализ затрат на&nbsp;персонал готовят&nbsp;неделями</span><svg class="svc-arr" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M0 6h20M15 1l5 5-5 5"/></svg><svg class="svc-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button>
@@ -168,7 +176,6 @@
   <div class="wrap">
     <div class="head reveal">
       <h2 id="prices-title">Форматы работы и&nbsp;цены</h2>
-      <p class="lede">Первая встреча 45&nbsp;минут, без оплаты. Цену, срок и&nbsp;результат фиксируем в&nbsp;договоре до&nbsp;начала работ.</p>
     </div>
     <svg class="plan-defs" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
@@ -184,7 +191,7 @@
       <article class="plan reveal">
         <div class="plan-top"><svg class="plan-cubes" viewBox="0 -11 40 53" aria-hidden="true" focusable="false"><use href="#plan-cube-g" x="0" y="0" width="40" height="42"/></svg></div>
         <h3>Модель бюджета ФОТ</h3>
-        <div class="plan-price"><div><p class="sc-label sc-gold">Стоимость</p><p class="plan-sum">от&nbsp;150&nbsp;000&nbsp;₽</p><p class="plan-note">50% при&nbsp;подписании, 50% после акта</p></div></div>
+        <div class="plan-price"><div><p class="sc-label sc-gold">Стоимость</p><p class="plan-sum">от&nbsp;150&nbsp;000&nbsp;₽</p></div></div>
         <div class="plan-gets"><p class="sc-label">Что входит</p>
           <ul class="sc-list sc-list-gold plan-list">
           <li>С&nbsp;неё обычно начинают: срок от&nbsp;10&nbsp;рабочих дней, после неё видно, какие заявки укладываются в&nbsp;лимит и&nbsp;сколько стоит каждая сверх него</li>
@@ -212,7 +219,7 @@
       <article class="plan reveal">
         <div class="plan-top"><svg class="plan-cubes" viewBox="0 -11 154 53" aria-hidden="true" focusable="false"><use href="#plan-cube" x="0" y="0" width="40" height="42"/><use href="#plan-cube" x="38" y="0" width="40" height="42"/><use href="#plan-cube" x="76" y="0" width="40" height="42"/><use href="#plan-cube-g" x="114" y="0" width="40" height="42"/></svg></div>
         <h3>Сопровождение</h3>
-        <div class="plan-price"><div><p class="sc-label sc-gold">Стоимость</p><p class="plan-sum">от&nbsp;90&nbsp;000&nbsp;₽ в&nbsp;месяц</p><p class="plan-note">за&nbsp;первое юрлицо, <b>+&nbsp;от&nbsp;30&nbsp;000&nbsp;₽</b> за&nbsp;каждое следующее</p></div></div>
+        <div class="plan-price"><div><p class="sc-label sc-gold">Стоимость</p><p class="plan-sum">от&nbsp;90&nbsp;000&nbsp;₽ в&nbsp;месяц</p></div></div>
         <div class="plan-gets"><p class="sc-label">Что входит</p>
           <ul class="sc-list sc-list-gold plan-list">
           <li>Сценарии оптимизации ФОТ</li>
@@ -319,8 +326,8 @@
   </div>
 </footer>
 
-<script src="js/sections.js?v=1128e"></script>
-<script src="js/services.js?v=1128a"></script>
+<script src="js/sections.js?v=1210b"></script>
+<script src="js/services.js?v=1210a"></script>
 <script src="vendor/gsap/gsap.min.js"></script>
 <script>
   // Phones show the steps and cases scenes as pre-rendered stills (img/still-*.webp,

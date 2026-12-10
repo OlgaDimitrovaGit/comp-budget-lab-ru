@@ -86,7 +86,9 @@
     });
   });
 
-  function relayout() { place(); setOpen(true); }
+  // Narrow screens start with every row folded, so all six situations fit one screen;
+  // a tap, the menu or the #budget-2027 link opens one.
+  function relayout() { place(); setOpen(!narrow.matches); }
   if (narrow.addEventListener) narrow.addEventListener('change', relayout);
   relayout();
 

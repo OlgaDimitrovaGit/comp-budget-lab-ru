@@ -28,6 +28,55 @@
   window.matchMedia('(max-width: 1023px)').addEventListener('change', () => set(false));
 })();
 
+// "Write to us" buttons (bar and hero) open a small choice of Telegram or mail on every
+// screen; without scripts they stay plain links. Below 1024px the bar button also waits
+// until the hero button leaves the screen, so the first screen carries one call to action.
+(() => {
+  const triggers = [...document.querySelectorAll('[data-contact]')]
+    .map((btn) => ({ btn, pop: document.getElementById(btn.getAttribute('data-contact')) }))
+    .filter((t) => t.pop);
+  if (!triggers.length) return;
+  const set = (t, open) => { t.pop.hidden = !open; t.btn.setAttribute('aria-expanded', String(open)); };
+  const closeAll = (except) => triggers.forEach((t) => { if (t !== except && !t.pop.hidden) set(t, false); });
+  triggers.forEach((t) => {
+    t.btn.setAttribute('role', 'button');
+    t.btn.setAttribute('aria-haspopup', 'true');
+    t.btn.setAttribute('aria-controls', t.pop.id);
+    t.btn.setAttribute('aria-expanded', 'false');
+    t.btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeAll(t);
+      set(t, t.pop.hidden);
+    });
+    t.pop.addEventListener('click', (e) => { if (e.target.closest('a')) set(t, false); });
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.contact-pop, [data-contact]')) closeAll();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = triggers.find((t) => !t.pop.hidden);
+    if (open) { set(open, false); open.btn.focus(); }
+  });
+
+  const bar = document.querySelector('.bar .btn-small');
+  const cta = document.querySelector('.hero-cta');
+  if (!bar || !cta || !('IntersectionObserver' in window)) return;
+  const narrow = window.matchMedia('(max-width: 1023px)');
+  const barT = triggers.find((t) => t.btn === bar);
+  // Assume the hero button is in view at the top, so the bar button does not flash in
+  // before the observer's first report.
+  let ctaOnScreen = window.scrollY < 100;
+  const sync = () => {
+    const away = narrow.matches && ctaOnScreen;
+    bar.classList.toggle('is-away', away);
+    if (away && barT) set(barT, false);
+  };
+  new IntersectionObserver(([entry]) => { ctaOnScreen = entry.isIntersecting; sync(); }).observe(cta);
+  narrow.addEventListener('change', sync);
+  sync();
+})();
+
 (() => {
   const items = document.querySelectorAll('.reveal, .bars, .drop-head');
   const show = (el) => el.setAttribute('data-visible', 'true');
