@@ -236,13 +236,6 @@ h1 {
 .alt-link:hover { opacity: 0.6; }
 /* Hero CTA sits where the reference has its grey bottom line: pill centre at y 800 of 900 (owner, 26.11). */
 .hero-cta { position: absolute; z-index: 2; top: calc(773 * var(--u)); left: calc(100 * var(--u)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(14 * var(--u)); }
-/* Mail line under the pill, not beside it (owner, 27.11). */
-.hero-cta .mail-or { margin: 0; }
-.mail-or { margin: calc(18 * var(--u)) 0 0; font-size: max(13px, calc(14 * var(--u))); color: var(--muted); }
-.mail-or a { color: var(--ink); border-bottom: 1px solid currentColor; padding-bottom: 1px; }
-.mail-or a:hover { opacity: 0.6; }
-.final .mail-or { margin-top: 18px; color: #b9b9c6; }
-.final .mail-or a { color: var(--on-ink); }
 
 /* ---------- Sections below the hero ---------- */
 :root {
@@ -588,7 +581,6 @@ details[open] > summary .plus::after { transform: translate(-50%, -50%) rotate(0
    One row, text at the hero mail-line size (owner, 27.11): the follow-up is a footnote to the cards, and a single row keeps the whole section on one screen. Wraps to a column on narrow screens. */
 .tools-ask { margin-top: max(24px, calc(32 * var(--u))); display: flex; flex-wrap: wrap; align-items: center; gap: 14px max(16px, calc(24 * var(--u))); }
 .tools-ask-q { margin: 0; color: var(--ink); font-size: max(13px, calc(14 * var(--u))); line-height: 1.4; }
-.tools-ask .mail-or { margin: 0; }
 .btn-line { height: max(44px, calc(48 * var(--u))); padding: 0 max(22px, calc(26 * var(--u))); font-size: max(14px, calc(15 * var(--u))); background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .btn-line:hover { background: var(--silver); }
 .tool-arrow { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -657,8 +649,8 @@ details[open] > summary .plus::after { transform: translate(-50%, -50%) rotate(0
   .tool-files a, .tool-cta { min-height: 44px; }
   /* The bar is 40px high and text links sit inline, so their visible size stays;
      an invisible ::after grows the touch area to at least 44px. */
-  .btn-small, .alt-link, .mail-or a, .foot-links a { position: relative; }
-  .btn-small::after, .alt-link::after, .mail-or a::after, .foot-links a::after {
+  .btn-small, .alt-link, .foot-links a { position: relative; }
+  .btn-small::after, .alt-link::after, .foot-links a::after {
     content: ""; position: absolute; inset: -14px -4px;
   }
   .btn-small::after { inset: -4px -2px; }
@@ -741,16 +733,15 @@ main .btn:active { transform: scale(0.97); }
   /* Copy on top, the cube band (0.594 of the width, see img/still-hero.webp) under it, and the
      Telegram button with the mail line at the bottom, as on desktop, sized to the heading
      rather than the full width (owner, 28.11). The canvas stops at the top of the buttons
-     (--hero-cta-h: button 44 + gap 10 + mail line 20 + 28 below), and hero.js anchors the
+     (--hero-cta-h: button 44 + 28 below; the mail line under it was removed 10.12), and hero.js anchors the
      cubes to the canvas bottom. */
-  .hero { --hero-cta-h: 102px; height: auto; min-height: 0; padding-bottom: 28px; }
+  .hero { --hero-cta-h: 72px; height: auto; min-height: 0; padding-bottom: 28px; }
   .hero-canvas { bottom: auto; height: calc(100% - var(--hero-cta-h)); }
   .hero-copy { position: relative; top: auto; left: auto; padding: 132px var(--pad) 0; }
   h1 { font-size: min(7.4vw, 60px); margin-bottom: 32px; }
   .hero-sub { margin: -14px 0 28px; font-size: 17px; max-width: none; }
   .hero-cta { position: relative; top: auto; left: auto; margin-top: calc(59.4vw + 4px); padding: 0 var(--pad); flex-direction: column; align-items: flex-start; gap: 10px; }
   .hero-cta .btn-main { height: 44px; padding: 0 22px; font-size: 15px; }
-  .hero-cta .mail-or { font-size: 13px; line-height: 20px; }
 }
 
 /* Phones and portrait tablets: the price cards stack, so each one is kept short enough
@@ -878,21 +869,15 @@ main .btn:active { transform: scale(0.97); }
 .stills .step:nth-child(3) .step-cube::before { background-image: url(../img/still-step-3.webp); }
 .stills .step:nth-child(4) .step-cube::before { background-image: url(../img/still-step-4.webp); }
 
-/* "Write to us" choice of Telegram or mail (sections.js), on every screen: under the bar
-   button, above the hero button (the hero button sits at the bottom of the first screen). */
+/* "Write to us" choice of Telegram or mail: one shared box, placed by sections.js next to
+   the pressed button (fixed to the viewport, so cards and sections never clip it). */
 .contact-pop { display: none; }
-.contact-pop:not([hidden]) { display: grid; position: absolute; z-index: 3; top: calc(100% + 10px); right: 0; min-width: 248px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px oklch(0.2 0.02 286 / 0.06), 0 18px 40px -16px oklch(0.35 0.03 286 / 0.28); }
-.contact-pop.contact-pop-up:not([hidden]) { top: auto; bottom: calc(100% + 10px); right: auto; left: 0; }
+.contact-pop:not([hidden]) { display: grid; position: fixed; z-index: 50; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px oklch(0.2 0.02 286 / 0.06), 0 18px 40px -16px oklch(0.35 0.03 286 / 0.28); }
 .contact-pop a { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 6px 14px; border-radius: 10px; color: var(--ink); font-size: 16px; font-weight: 500; line-height: 1.25; text-align: left; }
 .contact-pop a + a { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
 .contact-pop a span { color: var(--muted); font-size: 13px; font-weight: 400; }
 .contact-pop a:active, .contact-pop a:hover { background: #f2f2f6; }
 .contact-pop a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.hero-cta .contact-pop-up { margin: 0; }
-/* Stacked hero: the button block has side padding, so the choice lines up with the button. */
-@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
-  .hero-cta .contact-pop-up:not([hidden]) { left: var(--pad); }
-}
 
 /* Below 1024px the bar button sits before the menu toggle so the toggle keeps its place at
    the right edge; while the hero button is on screen the bar button stays hidden but keeps

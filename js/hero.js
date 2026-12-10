@@ -318,7 +318,6 @@ function introTimeline(state, onTick, copy = true) {
   tl.from('[data-intro="pill"]', { scaleY: 0.04, autoAlpha: 0, duration: 0.5 }, 0.5);
   tl.from('[data-intro="pill"] span', { autoAlpha: 0, duration: 0.25 }, 0.85);
   tl.from('[data-intro="note"]', { y: -8, autoAlpha: 0, duration: 0.25 }, 0.75);
-  tl.from('[data-intro="fade"]', { autoAlpha: 0, duration: 0.4 }, 1.0);
   q('[data-line]').forEach((line) => {
     const delay = { 1: 0.75, 2: 1.0, 3: 1.25 }[line.dataset.line];
     tl.from(line, { yPercent: -112, duration: 0.5 }, delay);

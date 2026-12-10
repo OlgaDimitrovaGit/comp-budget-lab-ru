@@ -28,49 +28,87 @@
   window.matchMedia('(max-width: 1023px)').addEventListener('change', () => set(false));
 })();
 
-// "Write to us" buttons (bar and hero) open a small choice of Telegram or mail on every
-// screen; without scripts they stay plain links. Below 1024px the bar button also waits
-// until the hero button leaves the screen, so the first screen carries one call to action.
+// Every "write to us" button ([data-contact]) opens one shared choice of Telegram or mail,
+// on every screen. The Telegram link is the button's own (or data-tg), with its prefilled
+// text; the same text becomes the mail subject. The choice is fixed to the viewport next to
+// the button, so no card or section clips it, and it closes on scroll. Without scripts the
+// buttons stay plain links. Below 1024px the bar button also waits until the hero button
+// leaves the screen, so the first screen carries one call to action.
 (() => {
-  const triggers = [...document.querySelectorAll('[data-contact]')]
-    .map((btn) => ({ btn, pop: document.getElementById(btn.getAttribute('data-contact')) }))
-    .filter((t) => t.pop);
+  const triggers = [...document.querySelectorAll('[data-contact]')];
   if (!triggers.length) return;
-  const set = (t, open) => { t.pop.hidden = !open; t.btn.setAttribute('aria-expanded', String(open)); };
-  const closeAll = (except) => triggers.forEach((t) => { if (t !== except && !t.pop.hidden) set(t, false); });
-  triggers.forEach((t) => {
-    t.btn.setAttribute('role', 'button');
-    t.btn.setAttribute('aria-haspopup', 'true');
-    t.btn.setAttribute('aria-controls', t.pop.id);
-    t.btn.setAttribute('aria-expanded', 'false');
-    t.btn.addEventListener('click', (e) => {
+  const MAIL = 'compbudgetlab@yandex.ru';
+  const pop = document.createElement('div');
+  pop.className = 'contact-pop';
+  pop.id = 'contact-pop';
+  pop.hidden = true;
+  document.body.append(pop);
+  let owner = null;
+
+  const close = (focusBack) => {
+    if (!owner) return;
+    pop.hidden = true;
+    owner.setAttribute('aria-expanded', 'false');
+    if (focusBack) owner.focus();
+    owner = null;
+  };
+  const open = (btn) => {
+    const tg = btn.getAttribute('data-tg') || btn.href;
+    let text = '';
+    try { text = new URL(tg).searchParams.get('text') || ''; } catch (e) { /* plain link */ }
+    const mail = 'mailto:' + MAIL + (text ? '?subject=' + encodeURIComponent(text) : '');
+    pop.innerHTML = '<a target="_blank" rel="noopener">Написать в&nbsp;Telegram</a>' +
+      '<a>Написать на&nbsp;почту<span>' + MAIL + '</span></a>';
+    pop.children[0].href = tg;
+    pop.children[1].href = mail;
+    pop.hidden = false;
+    owner = btn;
+    btn.setAttribute('aria-expanded', 'true');
+    // Under the button if it fits, otherwise above; as wide as the button, at least 248px.
+    const r = btn.getBoundingClientRect();
+    const edge = 12;
+    const w = Math.min(Math.max(248, r.width), window.innerWidth - 2 * edge);
+    let left = r.left;
+    if (left + w > window.innerWidth - edge) left = r.right - w;
+    left = Math.max(edge, left);
+    pop.style.width = w + 'px';
+    pop.style.left = left + 'px';
+    const h = pop.offsetHeight;
+    const below = r.bottom + 10 + h <= window.innerHeight - edge;
+    pop.style.top = (below ? r.bottom + 10 : Math.max(edge, r.top - 10 - h)) + 'px';
+  };
+
+  triggers.forEach((btn) => {
+    btn.setAttribute('role', 'button');
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-controls', 'contact-pop');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', (e) => {
       e.preventDefault();
-      closeAll(t);
-      set(t, t.pop.hidden);
+      const was = owner;
+      close(false);
+      if (was !== btn) open(btn);
     });
-    t.pop.addEventListener('click', (e) => { if (e.target.closest('a')) set(t, false); });
   });
+  pop.addEventListener('click', (e) => { if (e.target.closest('a')) close(false); });
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.contact-pop, [data-contact]')) closeAll();
+    if (owner && !e.target.closest('.contact-pop, [data-contact]')) close(false);
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const open = triggers.find((t) => !t.pop.hidden);
-    if (open) { set(open, false); open.btn.focus(); }
-  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && owner) close(true); });
+  window.addEventListener('scroll', () => close(false), { passive: true });
+  window.addEventListener('resize', () => close(false));
 
   const bar = document.querySelector('.bar .btn-small');
   const cta = document.querySelector('.hero-cta');
   if (!bar || !cta || !('IntersectionObserver' in window)) return;
   const narrow = window.matchMedia('(max-width: 1023px)');
-  const barT = triggers.find((t) => t.btn === bar);
   // Assume the hero button is in view at the top, so the bar button does not flash in
   // before the observer's first report.
   let ctaOnScreen = window.scrollY < 100;
   const sync = () => {
     const away = narrow.matches && ctaOnScreen;
     bar.classList.toggle('is-away', away);
-    if (away && barT) set(barT, false);
+    if (away && owner === bar) close(false);
   };
   new IntersectionObserver(([entry]) => { ctaOnScreen = entry.isIntersecting; sync(); }).observe(cta);
   narrow.addEventListener('change', sync);
