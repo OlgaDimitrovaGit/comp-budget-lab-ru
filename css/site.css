@@ -647,6 +647,7 @@ details[open] > summary .plus::after { transform: translate(-50%, -50%) rotate(0
 @media (pointer: coarse) {
   .menu-toggle { width: 44px; height: 44px; margin-right: 0; }
   .tool-files a, .tool-cta { min-height: 44px; }
+  .tool-files { --file-row: 44px; }
   /* The bar is 40px high and text links sit inline, so their visible size stays;
      an invisible ::after grows the touch area to at least 44px. */
   .btn-small, .alt-link, .foot-links a { position: relative; }
@@ -773,7 +774,11 @@ main .btn:active { transform: scale(0.97); }
   .section-tools .lede { display: none; }
   .tools { display: flex; gap: 12px; margin: 0 calc(-1 * var(--pad)); padding: 4px var(--pad); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; }
   .tools::-webkit-scrollbar { display: none; }
-  .tool { flex: 0 0 min(86%, 400px); scroll-snap-align: start; grid-template-rows: auto auto auto 1fr; padding: 22px 20px 18px; border-radius: 18px; }
+  /* Cards share one height, so the text row takes the slack and the button and the rule
+     line up across cards, as the subgrid does on desktop. The file list keeps room for
+     four links: the card with three still puts its button level with the others. */
+  .tool { flex: 0 0 min(86%, 400px); scroll-snap-align: start; grid-template-rows: auto 1fr auto auto; padding: 22px 20px 18px; border-radius: 18px; }
+  .tool-files { grid-template-rows: repeat(4, minmax(var(--file-row, 29px), auto)); }
   .tools-dots { display: flex; justify-content: center; margin-top: 4px; }
   .tools-dots button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }
   .tools-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--silver); transition: background-color 0.2s ease, width 0.2s ease; }
