@@ -131,7 +131,8 @@ build/                              sources and checks - not needed to use the t
   build_model.py                    builds the Excel workbook from the CSV
   recalc_model.ps1                  recalculates the workbook and checks it against the CSV
   comment.txt                       the comment baked into the published build
-  check-network.js                  no network request on load or after a CSV is picked
+  check-network.js                  no network request on load or after a CSV is picked; four CSV formats give the same figures
+  make_fixtures.py                  writes build/fixtures/: the same dataset as comma/UTF-8, Excel-ru (;, decimal comma, Windows-1251 and UTF-8 BOM), quoted decimal comma
 ```
 
 Дашборд собирается скриптом. Правки — в `build/template.html` или `build/lovable/`, затем
@@ -156,7 +157,10 @@ node build/check-network.js               # fails on any request, on load or aft
 `check-network.js` нужны `puppeteer-core` и локальный Chrome; путь к Chrome,
 если он не стандартный для Windows, задаётся переменной `CHROME_PATH`. Проверка выбирает
 `sample.csv` через поле загрузки на странице, так что запрос, вызванный первой
-загрузкой файла, тоже валит проверку.
+загрузкой файла, тоже валит проверку. Затем она загружает тот же набор данных в четырёх
+форматах (`build/fixtures/`, пишет `python build/make_fixtures.py`): запятая и UTF-8,
+русский Excel (`;`, десятичная запятая, Windows-1251 и UTF-8 с BOM), запятая с цифрами в
+кавычках; цифры на странице должны совпасть, а сломанный файл — быть отклонён.
 
 ## Ограничения
 
