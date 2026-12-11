@@ -122,8 +122,8 @@
 Продажи,сен,9,7500000,,7710000</pre>
         <div class="mt-2 text-xs text-muted-foreground">
           Факт заполнен до последнего закрытого месяца, дальше пусто; прогноз —
-          наоборот. Суммы в рублях, дробная часть через точку,
-          разделитель полей — запятая.
+          наоборот. Суммы в рублях. Подойдёт файл, сохранённый в Excel как CSV:
+          с запятой или точкой с запятой между полями, в UTF-8 или Windows-1251.
         </div>
       </div>
 
@@ -543,19 +543,75 @@
 
   var HEADER = ["department", "month", "month_no", "plan", "fact", "forecast"];
 
+  // Separator of a CSV header line: the most frequent of ";", tab, "," that
+  // sits outside double quotes; a comma only when nothing else is there.
+  function detectSeparator(line) {
+    var count = { ";": 0, "\t": 0, ",": 0 }, inQ = false, k, ch;
+    for (k = 0; k < line.length; k++) {
+      ch = line.charAt(k);
+      if (ch === '"') { inQ = !inQ; }
+      else if (!inQ && count.hasOwnProperty(ch)) { count[ch]++; }
+    }
+    if (count[";"] > 0) { return ";"; }
+    if (count["\t"] > 0) { return "\t"; }
+    return ",";
+  }
+
+  // Splits one line on sep, honouring double quotes ("" is a literal quote).
+  // Returns [{v: trimmed text, q: true if the cell was quoted}].
+  function splitLine(line, sep) {
+    var out = [], cur = "", inQ = false, quoted = false, k, ch;
+    for (k = 0; k < line.length; k++) {
+      ch = line.charAt(k);
+      if (inQ) {
+        if (ch === '"') {
+          if (line.charAt(k + 1) === '"') { cur += '"'; k++; } else { inQ = false; }
+        } else { cur += ch; }
+      } else if (ch === '"') { inQ = true; quoted = true; }
+      else if (ch === sep) { out.push({ v: cur.trim(), q: quoted }); cur = ""; quoted = false; }
+      else { cur += ch; }
+    }
+    out.push({ v: cur.trim(), q: quoted });
+    return out;
+  }
+
+  // Number from a cell. Spaces and non-breaking spaces (thousands) are dropped.
+  // A decimal comma is read as a decimal point only when the file is not
+  // comma-separated or the cell was quoted; with both "," and "." in a cell the
+  // later one is the decimal mark ("1,234.56" and "1.234,56").
+  function parseAmount(cell, sep) {
+    var t = cell.v.replace(/[\s\u00a0\u202f]/g, "");
+    if (t === "") { return NaN; }
+    if (sep !== "," || cell.q) {
+      var lc = t.lastIndexOf(","), ld = t.lastIndexOf(".");
+      if (lc >= 0 && ld >= 0) {
+        t = lc > ld ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+      } else if (lc >= 0) {
+        t = t.replace(",", ".");
+      }
+    }
+    return Number(t);
+  }
+
   function parseCsv(text) {
     var lines = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n").split("\n")
       .filter(function (l) { return l.trim() !== ""; });
     if (!lines.length) { throw new Error("файл пустой"); }
 
-    var head = lines[0].split(",").map(function (h) { return h.trim(); });
+    // Separator is read from the header line, outside quotes: Russian Excel
+    // saves ";", English Excel ",", some tools a tab.
+    var sep = detectSeparator(lines[0]);
+    var cells = function (l) { return splitLine(l, sep).map(function (c) { return c.v; }); };
+    var cellsQ = function (l) { return splitLine(l, sep); };
+    var head = cells(lines[0]);
     if (head.join(",") !== HEADER.join(",")) {
       throw new Error("заголовок не тот, нужен " + HEADER.join(","));
     }
 
     var rows = [], seen = {}, i;
     for (i = 1; i < lines.length; i++) {
-      var c = lines[i].split(",");
+      var cq = cellsQ(lines[i]);
+      var c = cq.map(function (x) { return x.v; });
       if (c.length !== 6) {
         throw new Error("строка " + (i + 1) + ": столбцов " + c.length
           + ", нужно 6");
@@ -564,12 +620,15 @@
       if (!(n >= 1 && n <= 12)) {
         throw new Error("строка " + (i + 1) + ": номер месяца не от 1 до 12");
       }
-      var p = parseFloat(c[3]);
+      var p = parseAmount(cq[3], sep);
       if (!isFinite(p)) {
         throw new Error("строка " + (i + 1) + ": план не число");
       }
-      var f = c[4].trim() === "" ? null : parseFloat(c[4]);
-      var fc = c[5].trim() === "" ? null : parseFloat(c[5]);
+      var f = c[4] === "" ? null : parseAmount(cq[4], sep);
+      var fc = c[5] === "" ? null : parseAmount(cq[5], sep);
+      if ((f !== null && !isFinite(f)) || (fc !== null && !isFinite(fc))) {
+        throw new Error("строка " + (i + 1) + ": факт или прогноз не число");
+      }
       if (f === null && fc === null) {
         throw new Error("строка " + (i + 1) + ": нет ни факта, ни прогноза");
       }
@@ -605,7 +664,11 @@
     var fr = new FileReader();
     fr.onload = function () {
       try {
-        var res = parseCsv(String(fr.result));
+        // UTF-8 first; a file saved by Russian Excel is usually Windows-1251.
+        var text;
+        try { text = new TextDecoder("utf-8", { fatal: true }).decode(fr.result); }
+        catch (e1) { text = new TextDecoder("windows-1251").decode(fr.result); }
+        var res = parseCsv(text);
         state.rows = res.rows;
         D.factMonths = res.factMonths;
         // The baked comment describes the demo figures, not the uploaded ones
@@ -623,7 +686,7 @@
       }
     };
     fr.onerror = function () { say("Не удалось прочитать файл", true); };
-    fr.readAsText(file, "utf-8");
+    fr.readAsArrayBuffer(file);
   });
 
   document.getElementById("cmt").addEventListener("input", function (e) {
