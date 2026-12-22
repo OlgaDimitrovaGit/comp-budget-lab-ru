@@ -32,6 +32,16 @@ for (const link of document.querySelectorAll('a[href="#tools"]')) {
   });
 }
 
+// Phones: a card shows the question, the rest opens on "Details". Wide screens show everything.
+// Without this script the cards stay fully open.
+document.documentElement.classList.add('folds');
+for (const button of document.querySelectorAll('.more')) {
+  button.addEventListener('click', () => {
+    const open = button.closest('.card').classList.toggle('open');
+    button.setAttribute('aria-expanded', String(open));
+  });
+}
+
 // "Get in touch" buttons ([data-contact]) open one shared choice: phone, Telegram or mail.
 // The box is fixed to the viewport next to the button and closes on scroll.
 // Without this script the buttons stay plain links to the contacts section.

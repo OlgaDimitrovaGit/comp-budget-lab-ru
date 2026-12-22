@@ -94,8 +94,8 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
 .files a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .files svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #6b6b7b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Phones only: the CV icon and the short button label. */
-.narrow { display: none; }
+/* Phones only: the card toggle, the CV icon and the short button label. */
+.more, .narrow { display: none; }
 
 @media (min-width: 761px) {
   /* The first screen is as tall as the window, so the tools never show below it. 128px is the bar and the two lines under it. */
@@ -113,6 +113,7 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
   .ask { font-size: clamp(17px, 1.72vw, 24px); }
+  .cards .card { padding-inline: 22px; }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
   .cards { gap: 0 14px; }
@@ -146,23 +147,49 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
 
 .foot { padding: 22px var(--side) 28px; border-top: 1px solid var(--line); font-size: var(--small); color: var(--muted); }
 .foot a { display: inline-block; padding: 13px 0; text-underline-offset: 3px; }
-/* Computer: roomy cards. The contacts live behind the "Get in touch" button in the fixed bar,
+/* Computer. The contacts live behind the "Get in touch" button in the fixed bar,
    so the section at the bottom shows only where that button's script did not run (.pop-ready is set by portfolio.js). */
 @media (min-width: 1024px) {
-  .tools { padding-top: 40px; }
-  .tools h2 { font-size: clamp(44px, 3.6vw, 56px); }
-  .head { gap: 18px; margin-bottom: 48px; }
-  .ask { margin-top: 36px; }
-  .does { margin-top: 18px; }
-  .card .btn { min-height: 48px; margin-top: 32px; }
-  .files { margin-top: 32px; padding-top: 16px; }
-  .files a { min-height: 40px; }
+  /* The first screen and the tools each fit one window from about 650px tall; portrait and headline follow the window height. */
+  .hero { grid-template-columns: minmax(0, 1fr) clamp(240px, (100svh - 236px) * .8, min(480px, 28vw)); padding-top: clamp(14px, 100svh - 650px, 32px); padding-bottom: 76px; }
+  h1 { font-size: clamp(46px, min(5.5vw, 10.5svh), 88px); }
+  /* The section and the footer share one window. The space above the heading, between the intro and the cards,
+     and below the cards is always equal; --air is the part a taller window gives to the inside of the cards. */
+  .tools { --air: clamp(0px, (100svh - 690px) / 9, 26px); display: flex; flex-direction: column; justify-content: space-evenly; gap: 28px; min-height: calc(100svh - 108px); padding-block: 8px; }
+  .tools h2 { font-size: clamp(38px, min(3vw, 6svh), 52px); }
+  .head { gap: 12px; margin: 0; }
+  .head p { font-size: 18px; }
+  .card { padding-block: calc(24px + var(--air)) calc(16px + var(--air) / 2); }
+  .card > img { width: 96px; }
+  .ask { margin-top: calc(18px + var(--air)); }
+  .does { margin-top: calc(12px + var(--air) / 2); }
+  .card .btn { min-height: 44px; margin-top: calc(20px + var(--air)); }
+  .files { margin-top: calc(20px + var(--air)); padding-top: 12px; }
+  .files a { min-height: 32px; }
   .pop-ready .contact { display: none; }
-  .pop-ready .foot { margin-top: 120px; }
+  .foot { display: flex; align-items: center; min-height: 44px; margin-inline: var(--side); padding: 0; }
+  .foot a { padding: 6px 0; }
 }
 @media (min-width: 1200px) {
   .cards { column-gap: 24px; }
-  .card { padding: 34px 34px 26px; }
+  .card { padding-inline: 30px; }
+}
+/* Four files in two columns: model and method on the left, samples on the right. */
+@media (min-width: 1280px) {
+  .files { display: grid; grid-template: auto auto / minmax(0, 1fr) 208px; grid-auto-flow: column; column-gap: 8px; }
+  .files a { white-space: nowrap; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .cards { column-gap: 16px; }
+  .cards .card { padding-inline: 20px; }
+  .files { grid-template-columns: minmax(0, 1fr) 184px; }
+  .files a { gap: 7px; font-size: 13.5px; }
+}
+@media (min-width: 1440px) and (max-width: 1535px) {
+  .cards { column-gap: 16px; }
+  .cards .card { padding-inline: 24px; }
+  .files { grid-template-columns: minmax(0, 1fr) 196px; }
+  .files a { gap: 7px; font-size: 14.5px; }
 }
 
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -178,8 +205,8 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
   .copy { gap: 18px; }
 }
 
-/* Phones. Sizes: 32 headings, 20 questions, 16 buttons, 15 file links, 14 descriptions.
-   The first screen fills the area between the browser bars exactly. */
+/* Phones. Sizes: 32 headings, 20 tool names, 16 text and buttons, 14 the intro and the question on a card.
+   The first screen fills the area between the browser bars exactly; the heading, the intro and the three folded cards share the next one. */
 @media (max-width: 760px) {
   :root { --side: 20px; --small: 14px; --desc: 14px; --text: 16px; --lead: 14px; --big: 32px; --photo: min(100vw - 212px, 200px); }
   /* ::before spans the header and the hero, so together they are one screen tall and the next heading stays below it. */
@@ -220,27 +247,41 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
   .copy .btn { flex: 1 1 0; min-height: 52px; padding: 0 14px; font-size: var(--text); }
   .copy .btn svg { display: none; }
 
-  .tools { padding-top: 12px; }
-  .head { gap: 12px; margin-bottom: 24px; }
-  .cards { gap: 16px; }
-  .card { padding: 24px 22px 12px; border-radius: 22px; }
-  .card > img { right: -14px; top: -10px; width: 96px; }
-  .card h3 { padding-right: 70px; }
-  .ask { margin-top: 14px; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
-  .does { margin-top: 12px; }
-  .card .btn { justify-self: stretch; margin-top: 22px; }
-  .files { margin-top: 22px; padding-top: 8px; }
-  .files a { font-size: 15px; }
+  /* --air: what a taller screen leaves over, shared by the gaps, the card paddings and the spaces above the buttons. */
+  .tools { --air: clamp(0px, (100svh - 634px) / 15, 8px); padding-top: 12px; }
+  .head { gap: 10px; margin-bottom: calc(14px + var(--air)); }
+  .cards { gap: calc(8px + var(--air)); }
+  .card { grid-template-columns: auto 1fr; column-gap: 8px; justify-items: stretch; padding: calc(11px + var(--air)) 16px calc(2px + var(--air)); border-radius: 22px; }
+  .card > * { grid-column: 1 / -1; }
+  .card > img { right: -14px; top: -10px; width: 104px; }
+  .card h3 { padding-right: 64px; font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+  .ask { margin: 5px 0 var(--air); padding-right: 76px; font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--muted); }
+  .card .btn { grid-column: 1; align-self: center; min-height: 44px; margin: 4px 0 4px -3px; padding: 0 16px; border: 3px solid transparent; background: #ececf2 padding-box; color: var(--ink); }
+  .card .btn:hover { background: #e0e0e9 padding-box; }
+  .more { grid-column: 2; justify-self: end; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: 4px 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .more svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s; }
+  .more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+  .open .more svg { rotate: 180deg; }
+  .folds .card:not(.open) :is(.does, .files) { display: none; }
+  html:not(.folds) .more { display: none; }
+  .does { order: 1; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--text); color: var(--ink); }
+  .files { order: 2; display: flex; flex-wrap: wrap; column-gap: 20px; margin-top: 12px; padding-top: 6px; }
+  .files a { gap: 8px; font-size: var(--text); white-space: nowrap; }
 
   .contact { gap: 14px; padding: 32px var(--side) 40px; }
   .contact .btn { width: 100%; }
 }
 
+/* The longest button and the toggle share one line. */
+@media (max-width: 385px) {
+  .card .btn, .more { font-size: 15px; }
+  .card .btn { padding: 0 13px; }
+}
+
 @media (max-width: 350px) {
-  .card > img { width: 76px; }
-  .card { padding: 20px 20px 10px; }
-  .card h3 { padding-right: 50px; }
-  .ask { font-size: 18px; }
+  .noun { display: none; }
+  .card > img { right: -16px; width: 72px; }
+  .card h3, .ask { padding-right: 40px; text-wrap: balance; }
   .cap br { display: none; }
   .cap { padding-top: 18px; }
   .hero { padding: 14px var(--side) 20px; }
@@ -249,7 +290,7 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn, .bar { transition: none; }
+  .btn, .bar, .more svg { transition: none; }
   .stage .cube { display: block; }
   #cubes { display: none; }
 }
