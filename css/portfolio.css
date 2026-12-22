@@ -1,0 +1,264 @@
+/* Portfolio page (tools/index.html). Self-contained: does not use site.css. */
+@font-face { font-family: "Inter"; src: url("../vendor/inter/inter-cyrillic-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+20BD, U+2116; }
+@font-face { font-family: "Inter"; src: url("../vendor/inter/inter-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+
+/* Arial with Inter's metrics: lines do not move when Inter arrives. */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
+
+/* Type scale: --small notes, --desc descriptions in the cards, --text links and buttons, --lead one intro per section. Headings have their own. */
+:root {
+  --small: 14px; --desc: 15px; --text: 16px; --lead: 18px;
+  color-scheme: light;
+  --bg: #fafafa; --ink: #000; --muted: #494949; --line: #e2e1e8; --panel: #f0f0f5;
+  --side: clamp(20px, 6.9vw, 100px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--text)/1.5 Inter, "Inter Fallback", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; }
+img { height: auto; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+h1, h2 { font-weight: 500; letter-spacing: -.04em; line-height: 1.05; text-wrap: balance; }
+h2 { font-size: clamp(32px, 3.6vw, 56px); }
+
+.page { max-width: 1520px; margin: 0 auto; overflow-x: clip; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 99px; background: var(--ink); color: #fff; font-size: var(--text); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .15s; }
+.btn:hover { background: #2e2e38; }
+.btn:focus-visible { border-radius: 99px; }
+.btn.line { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.line:hover { background: #ececf2; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Header */
+.bar { position: relative; z-index: 4; }
+.name { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.cap { position: relative; z-index: 3; color: var(--muted); text-wrap: pretty; }
+.nav { display: flex; gap: 28px; align-items: center; }
+.nav a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; font-size: 18px; font-weight: 500; text-decoration: none; }
+.nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: 5px; }
+
+/* Wide screens: the name and the links stay on top of every section. */
+@media (min-width: 761px) {
+  html { scroll-padding-top: 64px; }
+  .bar { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 var(--side); background: var(--bg); transition: background .15s; }
+  .bar::after { content: ""; position: absolute; left: var(--side); right: var(--side); bottom: 0; height: 1px; background: var(--line); }
+  .at-top .bar { background: none; }
+  .at-top .bar::after { display: none; }
+  .bar .btn { min-height: 44px; }
+  .cap { padding: 0 var(--side) 16px; }
+}
+
+/* First screen */
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) min(480px, 28vw); gap: clamp(72px, 7.6vw, 130px); padding: 32px var(--side) 104px; }
+.copy { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 28px; }
+.copy .cta { margin-top: 12px; }
+.copy .btn { gap: 10px; min-height: 56px; padding: 0 28px; font-size: 18px; }
+.copy .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Capitals start level with the top of the portrait and with the left edge of the text. */
+h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
+.sub { max-width: 500px; font-size: var(--lead); color: var(--muted); text-wrap: pretty; }
+/* Each sentence of the lead starts its own line. */
+.sub span { display: block; text-wrap: balance; }
+.sub span:last-child { text-wrap: wrap; }
+.sub b { font-weight: inherit; white-space: nowrap; }
+.frame { position: relative; aspect-ratio: 4 / 5; container-type: size; }
+.portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 0; border-radius: 28px; }
+#cubes { position: absolute; left: 0; top: -118px; width: 100%; height: calc(100% + 118px); pointer-events: none; }
+
+/* Still cubes: phones, reduced motion, no JavaScript, or a failed 3D load. The image is 2.6 cube edges wide. */
+.cube { display: none; position: absolute; width: calc(var(--s) * 2.6cqh / 6.2); translate: -50% -50%; max-width: none; pointer-events: none; }
+.cube-1 { --s: 168; left: 2%; top: 86%; }
+.cube-2 { --s: 122; left: 98.5%; top: 74%; }
+.cube-3 { --s: 84; left: 5%; top: 13%; }
+.cube-4 { --s: 78; left: 30%; top: 100%; }
+.stills .cube { display: block; }
+.stills #cubes { display: none; }
+
+/* Tools */
+.tools { padding: 24px var(--side) 0; }
+.head { display: grid; gap: 8px; margin-bottom: 20px; }
+.head p { font-size: var(--lead); color: var(--muted); text-wrap: pretty; }
+.cards { display: grid; gap: 20px; }
+.card { position: relative; display: grid; align-content: start; justify-items: start; padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; }
+.card > img { position: absolute; right: -6px; top: -14px; width: 108px; }
+.card h3 { padding-right: 90px; font-size: var(--desc); font-weight: 500; line-height: 1.4; color: var(--muted); }
+.ask { margin-top: 28px; font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
+.does { margin-top: 14px; font-size: var(--desc); color: var(--muted); text-wrap: pretty; }
+.card .btn { align-self: end; margin-top: 24px; }
+.files { justify-self: stretch; margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--line); }
+.files a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--desc); text-decoration: none; }
+.files a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.files svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #6b6b7b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Phones only: the CV icon and the short button label. */
+.narrow { display: none; }
+
+@media (min-width: 761px) {
+  /* The first screen is as tall as the window, so the tools never show below it. 128px is the bar and the two lines under it. */
+  .hero { min-height: calc(100svh - 128px); align-content: center; padding-bottom: 72px; }
+  .tools { padding-top: 40px; }
+  .head { gap: 14px; margin-bottom: 32px; }
+  .head p { max-width: none; }
+}
+
+/* Three cards in a row share their rows (name, question, text, button, files), so every part starts on one level. */
+@media (min-width: 1024px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); row-gap: 0; }
+  .card { grid-row: span 5; grid-template-rows: subgrid; }
+  .keep { white-space: nowrap; }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .ask { font-size: clamp(17px, 1.72vw, 24px); }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .cards { gap: 0 14px; }
+  .card { padding: 22px; }
+  .card .btn { padding: 0 18px; }
+}
+
+/* Tablets and narrow windows: one card in a row, the files to the right of the text. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .card { grid-template-columns: minmax(0, 1fr) 230px; grid-template-rows: auto auto auto 1fr; column-gap: 32px; }
+  .card > :not(img, .files) { grid-column: 1; }
+  .card .btn { align-self: start; }
+  .ask { margin-top: 12px; }
+  .files { grid-area: 1 / 2 / 5 / 3; margin-top: 72px; }
+}
+
+/* "Get in touch": one shared box, placed by portfolio.js next to the pressed button. */
+.contact-pop { position: fixed; z-index: 50; display: grid; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px rgba(40, 38, 60, .06), 0 18px 40px -16px rgba(60, 58, 90, .28); }
+.contact-pop[hidden] { display: none; }
+.contact-pop a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 10px; font-weight: 500; line-height: 1.25; text-decoration: none; }
+.contact-pop a:hover { background: #f2f2f6; }
+.contact-pop a:focus-visible { outline-offset: -2px; }
+.contact-pop .icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f2f2f6; }
+.contact-pop svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.contact-pop small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
+
+/* Contact */
+.contact { display: grid; gap: 18px; padding: 112px var(--side) 104px; }
+.contact h2 { font-size: 20px; letter-spacing: -.02em; line-height: 1.2; }
+.contact .cta { margin-top: 0; }
+
+/* Computer: the tools and the contacts fit in one window, so the contacts are one low row right under the cards. */
+@media (min-width: 1024px) {
+  .tools { padding-top: 16px; }
+  .head { gap: 8px; margin-bottom: 20px; }
+  .card { padding-top: 22px; padding-bottom: 16px; }
+  .ask { margin-top: 20px; }
+  .does { margin-top: 10px; }
+  .card .btn { min-height: 44px; margin-top: 18px; }
+  .files { margin-top: 18px; padding-top: 8px; }
+  .files a { min-height: 34px; }
+  .contact { grid-template-columns: auto 1fr; align-items: center; gap: 28px; padding: 20px var(--side) 24px; }
+  .contact .btn { min-height: 44px; }
+}
+/* Taller windows have room for more air inside the cards. */
+@media (min-width: 1024px) and (min-height: 780px) {
+  .ask { margin-top: 26px; }
+  .does { margin-top: 14px; }
+  .card .btn { margin-top: 24px; }
+  .files { margin-top: 22px; }
+}
+@media (min-width: 1024px) and (max-height: 900px) {
+  .tools h2 { font-size: 40px; }
+}
+.foot { padding: 22px var(--side) 28px; border-top: 1px solid var(--line); font-size: var(--small); color: var(--muted); }
+.foot a { display: inline-block; padding: 13px 0; text-underline-offset: 3px; }
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .nav { gap: 18px; }
+  .cap { text-wrap: balance; }
+  .copy { gap: 24px; }
+}
+
+@media (min-width: 761px) and (max-width: 1023px) {
+  .hero { gap: 64px; }
+  h1 { font-size: 42px; }
+  .sub { font-size: 17px; }
+  .copy { gap: 18px; }
+}
+
+/* Phones. Sizes: 32 headings, 20 questions, 16 buttons, 15 file links, 14 descriptions.
+   The first screen fills the area between the browser bars exactly. */
+@media (max-width: 760px) {
+  :root { --side: 20px; --small: 14px; --desc: 14px; --text: 16px; --lead: 14px; --big: 32px; --photo: min(100vw - 212px, 200px); }
+  /* ::before spans the header and the hero, so together they are one screen tall and the next heading stays below it. */
+  .page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .page::before { content: ""; grid-area: 1 / 1 / 4 / 2; height: 100svh; }
+  main { display: contents; }
+  .bar { grid-area: 1 / 1; }
+  .cap { grid-area: 2 / 1; }
+  .hero { grid-area: 3 / 1; }
+  .foot .dot { display: none; }
+  .name span { display: block; }
+  .narrow { display: inline; }
+  .wide { display: none; }
+
+  /* Name on the left, the whole square photo on the right. */
+  .bar { display: block; padding: 16px var(--side) 0; }
+  .name { width: min-content; font-size: var(--big); line-height: 1.05; letter-spacing: -.04em; }
+  .nav { position: absolute; left: var(--side); top: max(16px + var(--photo) - 44px, 94px); }
+  .nav a.to-tools, .nav .btn { display: none; }
+  .nav a:not(.btn, .to-tools) { gap: 8px; padding: 0 16px 0 18px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--ink); font-size: var(--text); }
+  .nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .cap { padding: 28px var(--side) 0; font-size: var(--lead); }
+  .name { min-height: max(var(--photo), 122px); }
+  .hero { position: static; display: flex; padding: 24px var(--side) 32px; }
+  .frame { position: absolute; top: 16px; right: var(--side); width: var(--photo); aspect-ratio: 1; }
+  .portrait { object-position: 50% 50%; border-radius: 22px; }
+  .stage .cube { display: block; width: calc(var(--s) * 1cqh); }
+  .stage .cube-1 { --s: 62; left: 2%; top: 88%; }
+  .stage .cube-2 { --s: 46; left: 94%; top: 66%; }
+  .stage .cube-3 { --s: 36; left: 3%; top: 13%; }
+  .stage .cube-4 { display: none; }
+  #cubes { display: none; }
+  /* Free height is split evenly above the headline and above the buttons. */
+  .copy { flex: 1; gap: 16px; }
+  h1 { font-size: var(--big); margin: auto 0 0 -.04em; max-width: none; }
+  h2 { font-size: var(--big); }
+  .copy .cta { margin-top: auto; gap: 8px; }
+  .copy .btn { flex: 1 1 0; min-height: 52px; padding: 0 14px; font-size: var(--text); }
+  .copy .btn svg { display: none; }
+
+  .tools { padding-top: 12px; }
+  .head { gap: 12px; margin-bottom: 24px; }
+  .cards { gap: 16px; }
+  .card { padding: 24px 22px 12px; border-radius: 22px; }
+  .card > img { right: -14px; top: -10px; width: 96px; }
+  .card h3 { padding-right: 70px; }
+  .ask { margin-top: 14px; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
+  .does { margin-top: 12px; }
+  .card .btn { justify-self: stretch; margin-top: 22px; }
+  .files { margin-top: 22px; padding-top: 8px; }
+  .files a { font-size: 15px; }
+
+  .contact { gap: 14px; padding: 32px var(--side) 40px; }
+  .contact .btn { width: 100%; }
+}
+
+@media (max-width: 350px) {
+  .card > img { width: 76px; }
+  .card { padding: 20px 20px 10px; }
+  .card h3 { padding-right: 50px; }
+  .ask { font-size: 18px; }
+  .cap br { display: none; }
+  .cap { padding-top: 18px; }
+  .hero { padding: 14px var(--side) 20px; }
+  .copy { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn, .bar { transition: none; }
+  .stage .cube { display: block; }
+  #cubes { display: none; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .cube { animation: arrive .9s cubic-bezier(.2, .8, .3, 1) backwards; }
+  .cube-2 { animation-delay: .12s; } .cube-3 { animation-delay: .24s; } .cube-4 { animation-delay: .36s; }
+  @keyframes arrive { from { transform: translateX(110vw) rotate(70deg); } }
+}
