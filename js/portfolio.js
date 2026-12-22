@@ -15,6 +15,23 @@ const atTop = () => document.documentElement.classList.toggle('at-top', scrollY 
 addEventListener('scroll', atTop, { passive: true });
 atTop();
 
+// The address stays clean, so a copied link always opens the top of the page:
+// "Tools" scrolls without adding #tools, and links already sent with a section tail lose it on arrival.
+if (location.hash === '#tools' || location.hash === '#contact') {
+  history.replaceState(null, '', location.pathname + location.search);
+  scrollTo({ top: 0, behavior: 'instant' });
+}
+const tools = document.getElementById('tools');
+tools.tabIndex = -1;
+for (const link of document.querySelectorAll('a[href="#tools"]')) {
+  link.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    tools.scrollIntoView();
+    tools.focus({ preventScroll: true }); // Tab goes on from the tools, as after a plain link.
+  });
+}
+
 // "Get in touch" buttons ([data-contact]) open one shared choice: phone, Telegram or mail.
 // The box is fixed to the viewport next to the button and closes on scroll.
 // Without this script the buttons stay plain links to the contacts section.
