@@ -104,3 +104,6 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
 addEventListener('scroll', () => close(false), { passive: true });
 addEventListener('resize', () => close(false));
+
+// The contacts are reachable from the bar now, so the computer layout may hide the section at the bottom.
+document.documentElement.classList.add('pop-ready');
