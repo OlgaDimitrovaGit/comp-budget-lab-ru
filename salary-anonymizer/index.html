@@ -274,7 +274,7 @@ footer a{color:inherit}
       cities: ["Madrid", "Madrid", "Madrid", "Barcelona", "Lisbon"],
       mail: "company.example",
       units: [
-        { unit: "Sales", jobs: [["Sales Manager", 9, 38000], ["Senior Sales Manager", 11, 52000], ["Head of Sales", 14, 85000]] },
+        { unit: "Sales", jobs: [["Sales Executive", 9, 38000], ["Senior Sales Executive", 11, 52000], ["Head of Sales", 14, 85000]] },
         { unit: "Finance", jobs: [["Accountant", 9, 36000], ["Financial Analyst", 11, 50000], ["Chief Financial Officer", 18, 160000]] },
         { unit: "IT", jobs: [["Software Engineer", 12, 62000], ["Lead Engineer", 14, 82000], ["QA Engineer", 10, 44000]] },
         { unit: "HR", jobs: [["Recruiter", 9, 34000], ["HR Business Partner", 12, 56000]] },
@@ -308,7 +308,8 @@ footer a{color:inherit}
           const by = 1970 + Math.floor(r() * 32), bm = 1 + Math.floor(r() * 12), bd = 1 + Math.floor(r() * 28);
           const hy = 2012 + Math.floor(r() * 14), hm = 1 + Math.floor(r() * 12), hd = 1 + Math.floor(r() * 28);
           const salary = Math.round((base * (0.9 + r() * 0.22)) / 500) * 500;
-          const bonus = Math.round((salary * (0.6 + r() * 1.4)) / 1000) * 1000;
+          // Monthly salary in the Russian example, annual in the English one.
+          const bonus = lang === "ru" ? Math.round((salary * (0.6 + r() * 1.4)) / 1000) * 1000 : Math.round((salary * (0.05 + r() * 0.15)) / 100) * 100;
           const city = job.match(/директор|Head|Chief/i) ? L.cities[0] : pick(L.cities);
           const mail = `${lang === "ru" ? "u" + (1000 + n) : (first[0] + last).toLowerCase()}@${L.mail}`;
           people.push({ last });
@@ -381,9 +382,10 @@ footer a{color:inherit}
     return { header, rows: clean.slice(1).map(pad), delimiter: d };
   }
 
-  function decodeBytes(buf) {
+  /** UTF-8 first; an older Excel CSV is read in the fallback encoding of the page's language. */
+  function decodeBytes(buf, fallback) {
     try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
-    catch (e) { return new TextDecoder("windows-1251").decode(buf); }
+    catch (e) { return new TextDecoder(fallback || "windows-1251").decode(buf); }
   }
 
   function toCSV(header, rows, d) {
@@ -404,18 +406,20 @@ footer a{color:inherit}
 
   // Header patterns, both languages. Order matters: the first match wins.
   const HEADER_RULES = [
-    ["id", /(таб\.?\s*(№|номер|н)|табельн|^id$|employee\s*(id|no|number)|staff\s*(id|no)|personnel\s*(no|number)|номер сотрудника)/i],
+    ["id", /(таб\.?\s*(№|номер|н)|табельн|^id$|\b(employee|emp|staff|personnel|payroll|worker|manager|supervisor)\s*(id|no|number|code)\b|(номер|код) (сотрудника|работника))/i],
     ["birth", /(рожд|birth|^dob$)/i],
     ["hire", /(при[её]м|hire|start date|дата начала|joining)/i],
-    ["name", /(фио|ф\.и\.о|фамилия|^имя|отчество|сотрудник$|^сотрудник|full\s*name|^name$|employee\s*name|surname|first\s*name|last\s*name)/i],
+    ["name", /(фио|ф\.и\.о|фамилия|^имя|отчество|сотрудник$|^сотрудник|^работник$|^руководитель$|^name$|^(employee|worker)s?$|name of (the )?employee|surname|forename|\b(full|first|last|middle|given|family|legal|preferred|employee|staff|worker|manager|supervisor)('s)?\s*name|^((line|direct|reporting)\s*)?(manager|supervisor)$)/i],
     ["email", /(e-?mail|почта)/i],
     ["phone", /(телефон|phone|mobile|^моб)/i],
     ["snils", /снилс/i],
-    ["taxid", /(^инн$|инн\b|tax\s*id|\bssn\b|national\s*insurance|\bnin\b|паспорт|passport|\bdni\b|\bnie\b)/i],
+    ["taxid", /(^инн$|инн\b|tax\s*id|\bssn\b|national\s*(insurance|id)|\bni\s*(no|number)\b|\bnin\b|паспорт|passport|\bdni\b|\bnie\b)/i],
     ["address", /(адрес|address|улица|street|postcode|индекс\s*почт)/i],
     ["gender", /^(пол|gender|sex)$/i],
     ["age", /^(возраст|age)$/i],
     ["text", /(коммент|примечан|comment|note|remark|описан)/i],
+    // "Pay grade" and "Base location" describe a group of people, not an amount.
+    ["quasi", /(\b(pay|salary|wage|compensation)\s*(grade|band|group|level|scale)$|^base\s*(location|city|office|country|site)$)/i],
     ["money", /(оклад|зарплат|^зп|премия|бонус|доход|ставк|фот|надбавк|доплат|salary|\bpay\b|bonus|\bbase\b|wage|compensation|income|allowance|\bctc\b)/i],
     ["quasi", /(подразд|отдел|департамент|дирекц|должност|позици|грейд|разряд|город|филиал|регион|юрлиц|юр\.\s*лиц|офис|department|division|\bunit\b|position|\bjob\b|title|grade|level|band|city|location|office|entity|country|site)/i],
   ];
@@ -444,8 +448,12 @@ footer a{color:inherit}
     return v.filter(test).length / v.length;
   }
 
+  /** System exports write headers as employee_id: read them as words. */
+  function plainTitle(name) { return name.replace(/_+/g, " ").trim(); }
+
   function detectColumn(name, values) {
-    for (const [type, rx] of HEADER_RULES) if (rx.test(name.trim())) return type;
+    const title = plainTitle(name);
+    for (const [type, rx] of HEADER_RULES) if (rx.test(title)) return type;
     const one = (rx) => (x) => { rx.lastIndex = 0; const m = x.match(rx); return !!m && m[0].length >= x.length * 0.6; };
     if (share(values, one(RX.email)) > 0.5) return "email";
     if (share(values, one(RX.snils)) > 0.5) return "snils";
@@ -545,11 +553,13 @@ footer a{color:inherit}
    * surname and first name columns is compared as a whole (parts).
    */
   function whoIsWho(columns) {
-    const names = columns.filter((c) => c.type === "name" && !/руковод|начальник|менеджер|manager|supervisor/i.test(c.name));
+    const own = (c) => !/руковод|начальник|менеджер|manager|supervisor/i.test(c.name);
+    const names = columns.filter((c) => c.type === "name" && own(c));
     const person = names[0] || null;
-    const part = /^(фамилия|имя|отчество|surname|(first|last|middle)\s*name)$/i;
-    const parts = !person ? [] : part.test(person.name) ? names.filter((c) => part.test(c.name)) : [person];
-    return { person, parts, number: columns.find((c) => c.type === "id") || null };
+    const part = /^(фамилия|имя|отчество|surname|forename|(first|last|middle|given|family)\s*name)$/i;
+    const isPart = (c) => part.test(plainTitle(c.name));
+    const parts = !person ? [] : isPart(person) ? names.filter(isPart) : [person];
+    return { person, parts, number: columns.find((c) => c.type === "id" && own(c)) || null };
   }
 
   /** Names met in several rows: told apart by the employee number, or not (unclear). */
@@ -1041,7 +1051,7 @@ footer a{color:inherit}
       const buf = await f.arrayBuffer();
       // Workbooks and other binary files contain zero bytes, a CSV never does.
       if (!/\.csv$/i.test(f.name) || new Uint8Array(buf).includes(0)) return null;
-      return A.decodeBytes(buf);
+      return A.decodeBytes(buf, T.lang === "ru" ? "windows-1251" : "windows-1252");
     } catch (e) { return null; }
   }
 

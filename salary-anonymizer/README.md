@@ -39,6 +39,18 @@ CSV с заголовками в первой строке, один сотру�
 порядок колонок любые. Итоги и подытоги уберите до загрузки: каждая строка
 считается сотрудником.
 
+## Как собрать и проверить
+
+```
+node build/build.cjs                       # writes index.html, method.html and the sample CSV
+npm install --no-save playwright-core      # only for the check
+node build/check.cjs                       # fails on any request, leaked name or changed amount
+```
+
+Для сборки нужен только Node.js. Проверка открывает страницу в Chrome и проходит
+все шаги, в том числе на 4000 смоделированных строк. Если Chrome не нашёлся,
+укажите путь к нему в переменной `CHROME_PATH`.
+
 ## Ограничения
 
 - XLSX не читается, сохраните лист как CSV.
