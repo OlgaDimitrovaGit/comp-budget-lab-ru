@@ -150,7 +150,7 @@ TEMPLATE = """<!doctype html>
 </head>
 <body>
 <main>
-<p class="back"><a href="./">Открыть календарь</a> · <a href="../">Все инструменты</a></p>
+<p class="back"><a href="./">Открыть календарь</a> · <a href="../tools/">Все инструменты</a></p>
 {body}
 </main>
 <footer>

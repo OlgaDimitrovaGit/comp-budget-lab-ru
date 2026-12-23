@@ -5,7 +5,7 @@ import demoPositions from "../../../sample-positions.csv?raw";
 import demoHistory from "../../../sample-hiring-history.csv?raw";
 import { DEFAULTS, analyse, loadHistory, loadPositions } from "@/lib/engine.js";
 import { MINUS, rubM, rubK, m0, mln } from "@/lib/format";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { ArrowLeft, Monitor, Moon, Sun } from "lucide-react";
 
 const TITLE = "Календарь вакансий: влияние на бюджет";
 export const Route = createFileRoute("/")({
@@ -83,7 +83,7 @@ function ThemeToggle() {
   return (
     <button className="theme-btn" aria-label={`Тема: ${name}. Переключить на ${next}`}
       onClick={() => setTheme(theme === "system" ? "light" : theme === "light" ? "dark" : "system")}>
-      {theme === "system" ? <Monitor /> : theme === "light" ? <Sun /> : <Moon />}Тема: {name}
+      {theme === "system" ? <Monitor /> : theme === "light" ? <Sun /> : <Moon />}<span className="theme-label">Тема: {name}</span>
     </button>
   );
 }
@@ -541,7 +541,7 @@ function Dashboard() {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="masthead">
         <div className="wordmark"><span className="mark" aria-hidden="true"><i /><i /><i /></span>Comp Budget Lab</div>
-        <ThemeToggle />
+        <div className="mast-nav"><a className="tools-link" href="../tools/"><ArrowLeft aria-hidden="true" />Все инструменты</a><ThemeToggle /></div>
       </div>
       <header className="mb-6 border-b border-border pb-6">
         <h1 className="page-title">Календарь вакансий:{" "}<span className="title-second">влияние на бюджет</span></h1>
