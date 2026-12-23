@@ -2,17 +2,18 @@
 
 **[Открыть оглавление](https://olgadimitrovagit.github.io/comp-budget-lab-ru/)**
 
-Три инструмента для компенсаций и бюджета ФОТ. Каждый работает в браузере по
-ссылке и не отправляет ваши данные: свой CSV считается прямо во вкладке. К
-каждому есть Excel-модель с живыми формулами, которая считает то же самое.
+Четыре инструмента для компенсаций и бюджета ФОТ. Каждый работает в браузере по
+ссылке и не отправляет ваши данные: свой CSV обрабатывается прямо во вкладке. К
+трём расчётным есть Excel-модель с живыми формулами, которая считает то же самое.
 
 | Инструмент | Открыть | Excel |
 |---|---|---|
 | Пересмотр зарплат: бюджет и результат (матрица повышений) | [калькулятор](https://olgadimitrovagit.github.io/comp-budget-lab-ru/merit-matrix-calculator/) | [merit-model.xlsx](merit-matrix-calculator/merit-model.xlsx) |
 | План-факт ФОТ | [дашборд](https://olgadimitrovagit.github.io/comp-budget-lab-ru/budget-plan-fact/) | [budget-plan-fact-model.xlsx](budget-plan-fact/budget-plan-fact-model.xlsx) |
 | Календарь вакансий: влияние на бюджет | [календарь](https://olgadimitrovagit.github.io/comp-budget-lab-ru/vacancy-calendar/) | [vacancy-calendar-model.xlsx](vacancy-calendar/vacancy-calendar-model.xlsx) |
+| Обезличивание данных для работы с нейросетями | [инструмент](https://olgadimitrovagit.github.io/comp-budget-lab-ru/salary-anonymizer/) | нет |
 
-Как устроен расчёт, формат входных данных и как воспроизвести цифры — в
+Как устроен каждый инструмент, формат входных данных и как воспроизвести цифры — в
 README каждой папки.
 
 Калькулятор пересмотра считает ФОТ отдельно от страховых взносов и показывает

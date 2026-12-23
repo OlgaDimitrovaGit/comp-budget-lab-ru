@@ -105,20 +105,13 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
   .head p { max-width: none; }
 }
 
-/* Three cards in a row share their rows (name, question, text, button, files), so every part starts on one level. */
+/* Two cards in a row share their rows (name, question, text, button, files), so every part starts on one level. */
 @media (min-width: 1024px) {
-  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); row-gap: 0; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(10, auto); gap: 0 14px; }
   .card { grid-row: span 5; grid-template-rows: subgrid; }
+  .card:nth-child(n + 3) { margin-top: 14px; }
+  .ask { font-size: 24px; }
   .keep { white-space: nowrap; }
-}
-@media (min-width: 1024px) and (max-width: 1439px) {
-  .ask { font-size: clamp(17px, 1.72vw, 24px); }
-  .cards .card { padding-inline: 22px; }
-}
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .cards { gap: 0 14px; }
-  .card { padding: 22px; }
-  .card .btn { padding: 0 18px; }
 }
 
 /* Tablets and narrow windows: one card in a row, the files to the right of the text. */
@@ -170,26 +163,26 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
   .foot { display: flex; align-items: center; min-height: 44px; margin-inline: var(--side); padding: 0; }
   .foot a { padding: 6px 0; }
 }
+/* Computer: all four tools side by side, files in one column. */
 @media (min-width: 1200px) {
-  .cards { column-gap: 24px; }
-  .card { padding-inline: 30px; }
+  .tools { --air: clamp(0px, (100svh - 725px) / 9, 24px); gap: 16px; padding-block: 12px; }
+  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: 16px; }
+  .cards .card { padding: calc(20px + var(--air)) 24px calc(12px + var(--air) / 2); }
+  .card:nth-child(n + 3) { margin-top: 0; }
+  .card > img { top: -12px; width: 82px; }
+  .card h3 { padding-right: 64px; }
+  .ask { margin-top: calc(14px + var(--air)); font-size: clamp(20px, 1.5vw, 24px); }
+  .keep { white-space: normal; }
+  .does { margin-top: calc(10px + var(--air) / 2); }
+  .card .btn { margin-top: calc(16px + var(--air)); }
+  .files { margin-top: calc(16px + var(--air)); padding-top: 10px; }
+  .files a { min-height: 29px; }
 }
-/* Four files in two columns: model and method on the left, samples on the right. */
-@media (min-width: 1280px) {
-  .files { display: grid; grid-template: auto auto / minmax(0, 1fr) 208px; grid-auto-flow: column; column-gap: 8px; }
-  .files a { white-space: nowrap; }
-}
-@media (min-width: 1280px) and (max-width: 1439px) {
-  .cards { column-gap: 16px; }
-  .cards .card { padding-inline: 20px; }
-  .files { grid-template-columns: minmax(0, 1fr) 184px; }
-  .files a { gap: 7px; font-size: 13.5px; }
-}
-@media (min-width: 1440px) and (max-width: 1535px) {
-  .cards { column-gap: 16px; }
-  .cards .card { padding-inline: 24px; }
-  .files { grid-template-columns: minmax(0, 1fr) 196px; }
-  .files a { gap: 7px; font-size: 14.5px; }
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .cards { column-gap: 12px; }
+  .cards .card { padding-inline: 18px; }
+  .card h3 { padding-right: 48px; font-size: 14px; letter-spacing: -.01em; }
+  .does { font-size: 14px; }
 }
 
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -206,7 +199,7 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
 }
 
 /* Phones. Sizes: 32 headings, 20 tool names, 16 text and buttons, 14 the intro and the question on a card.
-   The first screen fills the area between the browser bars exactly; the heading, the intro and the three folded cards share the next one. */
+   The first screen fills the area between the browser bars exactly; the heading and the four folded cards share the next one from 634px up, the intro follows them. */
 @media (max-width: 760px) {
   :root { --side: 20px; --small: 14px; --desc: 14px; --text: 16px; --lead: 14px; --big: 32px; --photo: min(100vw - 212px, 200px); }
   /* ::before spans the header and the hero, so together they are one screen tall and the next heading stays below it. */
@@ -248,8 +241,10 @@ h1 { font-size: clamp(46px, 5.5vw, 88px); margin: -.16em 0 0 -.04em; }
   .copy .btn svg { display: none; }
 
   /* --air: what a taller screen leaves over, shared by the gaps, the card paddings and the spaces above the buttons. */
-  .tools { --air: clamp(0px, (100svh - 634px) / 15, 8px); padding-top: 12px; }
-  .head { gap: 10px; margin-bottom: calc(14px + var(--air)); }
+  .tools { --air: clamp(0px, (100svh - 634px) / 15, 8px); display: flex; flex-direction: column; padding-top: 12px; }
+  .head { display: contents; }
+  .head h2 { margin-bottom: 10px; }
+  .head p { order: 1; margin-top: 20px; }
   .cards { gap: calc(8px + var(--air)); }
   .card { grid-template-columns: auto 1fr; column-gap: 8px; justify-items: stretch; padding: calc(11px + var(--air)) 16px calc(2px + var(--air)); border-radius: 22px; }
   .card > * { grid-column: 1 / -1; }
