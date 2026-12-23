@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Обезличивание персональных данных для работы с нейросетями</title>
+<meta name="description" content="Заменяет ФИО кодами, удаляет контакты и проверяет, кого ещё можно узнать по должности, подразделению и городу. Таблица с зарплатами обрабатывается в браузере и остаётся на вашем компьютере.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 10 16 17 3 10z' fill='%23c4c5d5'/%3E%3Cpath d='M3 10 16 17v12L3 22z' fill='%238f8fa3'/%3E%3Cpath d='M29 10 16 17v12l13-7z' fill='%23000'/%3E%3C/svg%3E">
+<style>
+/* Look of the Comp Budget Lab calculators (merit-matrix-calculator/page/src/styles.css).
+   System fonts only: this page takes the reader's data, so it makes no network calls at all. */
+:root{
+  --bg:oklch(.975 .002 240); --ink:oklch(.235 .017 250); --card:oklch(1 0 0);
+  --primary:oklch(.255 .024 250); --primary-ink:oklch(.99 0 0); --tint:oklch(.955 .004 240);
+  --muted:oklch(.51 .014 250); --accent:oklch(.935 .013 205); --line:oklch(.895 .006 240);
+  --teal:oklch(.53 .068 188); --teal-soft:oklch(.945 .027 188);
+  --warn:oklch(.53 .155 26); --warn-bg:oklch(.97 .014 26);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+:root.dark{
+  --bg:oklch(.19 .008 250); --ink:oklch(.92 .005 240); --card:oklch(.225 .009 250);
+  --primary:oklch(.9 .006 240); --primary-ink:oklch(.22 .01 250); --tint:oklch(.27 .008 250);
+  --muted:oklch(.69 .012 240); --accent:oklch(.31 .022 188); --line:oklch(.34 .008 250);
+  --teal:oklch(.72 .075 188); --teal-soft:oklch(.3 .035 188);
+  --warn:oklch(.76 .12 26); --warn-bg:oklch(.28 .03 26);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+main{max-width:1160px;margin:0 auto;padding:34px 40px 20px}
+h1,h2,h3{text-wrap:balance}
+p,li,.note{text-wrap:pretty}
+.masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-bottom:23px}
+.wordmark{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:1.5px}
+.mark{display:flex;align-items:end;gap:3px;height:19px}
+.mark i{display:block;width:4px;height:9px;background:var(--teal)}
+.mark i:nth-child(2){height:14px}
+.mark i:nth-child(3){height:19px;background:var(--ink)}
+.page-header{padding-bottom:29px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:38px;line-height:1.15;font-weight:550;max-width:970px}
+h1 span{display:block}
+h1 .second{color:var(--muted)}
+.header-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:end;margin-top:18px}
+.lede{max-width:840px;color:var(--muted);font-size:13px;line-height:1.75}
+.lede p{margin:0}
+.source{display:flex;align-items:center;gap:17px;min-width:0;white-space:nowrap}
+.source-label{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12px}
+.source-label::before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:var(--teal);vertical-align:middle}
+.lead{margin-top:24px;color:var(--muted)}
+.lead p{max-width:900px;margin:8px 0 0}
+/* Tiles of one size: five in a row, three on a tablet, one on a phone. */
+.does{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;margin:12px 0 16px;padding:0;list-style:none}
+.does li{padding:14px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.45}
+.does b{display:block;margin-bottom:4px;color:var(--ink);font-size:15px;font-weight:600}
+.does span{display:block;text-wrap:pretty}
+.does ~ p{margin-top:2px}
+@media (max-width:1078px){
+  .does{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+section{margin-top:20px;padding:26px 28px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+section[hidden]{display:none}
+h2{margin:0;font-size:20px;font-weight:600;line-height:1.3}
+h3{margin:22px 0 8px;font-size:15px;font-weight:600}
+.hint{margin:8px 0 0;color:var(--muted)}
+#next{margin-top:20px}
+ol.hint{margin-top:4px;padding-left:22px}
+.row[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 16px;border:1px solid var(--primary);border-radius:5px;background:var(--primary);color:var(--primary-ink);font:500 14px/1.4 var(--sans);text-decoration:none;cursor:pointer;transition:background .15s,opacity .15s}
+button:hover,.btn:hover{opacity:.9}
+button.ghost,.btn.ghost{background:var(--bg);color:var(--ink);border-color:var(--line)}
+button.ghost:hover,.btn.ghost:hover{background:var(--accent);opacity:1}
+button:disabled{opacity:.5;cursor:not-allowed}
+.small{min-height:32px!important;padding:5px 12px!important;font-size:12px!important}
+button.plain{background:transparent;border-color:transparent;color:var(--muted)}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,.btn:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible + .btn{outline:2px solid var(--teal);outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.note{color:var(--muted);font-size:13px}
+.note a{color:var(--ink)}
+.status{margin-top:14px;font-weight:600}
+.table-wrap{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--tint);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+#preview td{white-space:nowrap}
+td.ex{color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+select{font:inherit;font-size:13px;height:35px;padding:0 10px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:260px}
+.verdict{margin-top:18px;padding:13px 16px;border-radius:8px;font-weight:600}
+.verdict.ok{background:var(--teal-soft);color:var(--ink)}
+.verdict.bad{background:var(--warn-bg);color:var(--warn)}
+.warn{margin-top:10px;padding:11px 16px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+ol.plan{margin:8px 0 0;padding-left:22px}
+ol.plan li{margin:4px 0}
+.groups{display:grid;gap:8px;margin-top:8px}
+.group b{white-space:nowrap}
+.group{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.group b{color:var(--teal)}
+ul.report{margin:8px 0 0;padding-left:20px}
+.rules{display:grid;gap:14px;margin-top:16px;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;padding-left:44px;position:relative}
+.rules li::before{content:counter(r);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:700;color:var(--teal)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+footer a{color:inherit}
+@media (max-width:740px){
+  .does{grid-template-columns:minmax(0,1fr)}
+  .does li{padding:12px 14px;font-size:15px}
+}
+@media (min-width:1450px){h1{font-size:44px}}
+@media (max-width:1000px){
+  main{padding:26px 26px 18px}
+  .header-bottom{grid-template-columns:minmax(0,1fr);gap:17px}
+  .source{justify-content:space-between}
+}
+@media (max-width:640px){
+  main{padding:20px 18px}
+  h1{font-size:26px;line-height:1.25}
+  .lede{font-size:12px}
+  .page-header{padding-bottom:24px}
+  .source-label{white-space:normal}
+  section{padding:20px 16px}
+  h2{font-size:18px}
+  td.ex{display:none}
+  th.ex{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="masthead">
+    <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Comp Budget Lab</div>
+    <button class="plain small" id="theme" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path id="themeIcon" d=""/></svg><span id="themeName">Тема: авто</span></button>
+  </div>
+  <header class="page-header">
+    <h1><span>Обезличивание персональных данных</span><span class="second">для работы с нейросетями</span></h1>
+    <div class="header-bottom">
+      <div class="lede"><p>Передача персональных данных сотрудников в публичные нейросети нарушает требования законодательства и корпоративные политики безопасности.</p>
+    <p>Инструмент помогает подготовить зарплатные таблицы для анализа с помощью нейросетей без передачи им исходных персональных данных.</p></div>
+      <div class="source"><span class="source-label" id="source">Смоделированные данные · 37 сотрудников</span><a class="btn ghost small" href="method.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Как устроен инструмент</a></div>
+    </div>
+  </header>
+  <div class="lead"><p>Что он делает:</p><ul class="does"><li><b>Заменяет</b> <span>ФИО сотрудников уникальными кодами</span></li><li><b>Удаляет</b> <span>контакты, табельные номера и другие прямые идентификаторы</span></li><li><b>Проверяет</b> <span>возможность косвенной идентификации</span></li><li><b>Подсказывает</b> <span>какие данные стоит удалить или обобщить</span></li><li><b>Позволяет</b> <span>восстановить ФИО после получения результатов анализа</span></li></ul>
+    <p>Расчёт идёт в вашем браузере: файл никуда не отправляется, страница работает и без интернета.</p>
+    <p>Исходная таблица и ключ соответствия остаются на вашем компьютере.</p>
+    <p>Обезличенный файл отдавайте в нейросеть, которую одобрила компания.</p></div>
+
+  <section id="s1">
+    <h2>1. Загружаем таблицу</h2>
+    <p class="hint">Нужен файл CSV. В Excel откройте «Файл», «Сохранить как» и выберите тип CSV.</p>
+    <p class="hint"><strong>Уберите из файла итоги и подытоги.</strong> Инструмент примет такую строку за сотрудника, и нейросеть может посчитать эти суммы дважды.</p>
+    <div class="row">
+      <input type="file" id="file" accept=".csv,text/csv"><label class="btn" for="file">Выбрать файл</label>
+      <button class="ghost" id="sample" type="button">Взять пример</button>
+      <span class="note">37 сотрудников, данные смоделированы · <a id="sampleDl" href="#" download="primer-vygruzki.csv">Скачать пример CSV</a></span>
+    </div>
+    <div id="next">
+      <p class="hint">Дальше откроются ещё три шага:</p>
+      <ol class="hint" start="2"><li>Колонки вашей таблицы: для каждой выбираете, удалить её, заменить кодами или оставить.</li><li>Проверка малых групп: кого можно узнать без ФИО, по сочетанию должности, грейда и города.</li><li>Первые 8 строк обезличенной таблицы и кнопки, чтобы скачать файл и ключ.</li></ol>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="s2" hidden>
+    <h2>2. Решаем, что сделать с каждой колонкой</h2>
+    <p class="hint">Тип колонки определяется по заголовку и содержимому. Проверьте и поменяйте, где нужно.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Колонка</th><th>Что в ней</th><th class="ex">Пример</th><th>Что делаем</th></tr></thead>
+      <tbody id="cols"></tbody>
+    </table></div>
+    <div id="leaks"></div>
+  </section>
+
+  <section id="s3" hidden>
+    <h2>3. Проверяем, кого можно узнать без имени</h2>
+    <p class="hint" id="s3hint"></p>
+    <div id="verdict"></div>
+    <div id="plan"></div>
+    <div id="groups"></div>
+    <div id="cut"></div>
+  </section>
+
+  <section id="s4" hidden>
+    <h2>4. Забираем результат</h2>
+    <p class="hint">Первые 8 строк обезличенной таблицы. Скачайте и файл, и ключ. В ключе записано, какой код какому сотруднику соответствует, и лежат исключённые строки. Храните его у себя: нейросети его не отдают.</p>
+    <div id="cutNote"></div>
+    <div class="table-wrap"><table id="preview"></table></div>
+    <div class="row">
+      <button id="dlData" type="button">Скачать обезличенный файл</button>
+      <button class="ghost" id="copyData" type="button">Скопировать для нейросети</button>
+      <button class="ghost" id="dlKey" type="button">Скачать ключ (только для вас)</button>
+    </div>
+    <h3>Что сделано</h3>
+    <ul class="report" id="report"></ul>
+  </section>
+
+  <section id="s5">
+    <h2>5. Возвращаем имена в файл от нейросети</h2>
+    <p class="hint">Нейросеть добавила в таблицу свои расчёты, например сумму окладов за 12 месяцев в двух сценариях. Попросите её сохранить результат в CSV и не менять коды вида EMP-48213, затем загрузите файл сюда. Коды заменятся на ФИО. Если в исходной таблице был табельный номер, он появится рядом: по нему различите полных тёзок.</p>
+    <p class="hint">Строки, исключённые на шаге 3, допишутся в конец таблицы. В новых колонках у них будет пусто: отфильтруйте пустые ячейки и досчитайте эти строки сами.</p>
+    <p class="hint">Если страницу закрывали или обновляли, сначала загрузите файл ключа.</p>
+    <div class="row">
+      <input type="file" id="answerFile" accept=".csv,text/csv"><label class="btn" for="answerFile">Загрузить файл от нейросети</label>
+      <input type="file" id="keyFile" accept=".csv,text/csv"><label class="btn ghost" for="keyFile">Загрузить файл ключа</label>
+      <span class="note" id="keyStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="restoreStatus" role="status" aria-live="polite"></div>
+    <div class="row" id="restoreRow" hidden><button id="restore" type="button">Скачать файл с именами</button></div>
+  </section>
+
+  <section>
+    <h2>Важно знать</h2>
+    <ol class="rules"><li>Обезличенный файл идёт только в нейросеть, которую компания разрешила для персональных данных, например развёрнутую внутри периметра. Итоговые цифры пересчитываем у себя в Excel.</li><li>Исходный файл, ключ и файл с именами остаются на вашем компьютере.</li><li>Замена ФИО кодом при сохранённом ключе по 152-ФЗ остаётся обработкой персональных данных. Куда такой файл можно отправлять, решают правила вашей компании.</li></ol>
+    <h3>Чего страница не делает</h3>
+    <p class="hint">Не читает XLSX напрямую: сохраните лист как CSV. Имена внутри текста не ищет, поэтому комментарии по умолчанию предлагает удалить. Не заменяет согласование со службой безопасности.</p>
+  </section>
+
+  <footer>Ольга Димитрова · <a href="https://www.linkedin.com/in/olga-dimitrova-04311742a/">LinkedIn</a> · <a href="https://olgadimitrovagit.github.io/comp-budget-lab-ru/">Comp Budget Lab</a> · CC BY 4.0 · пример: данные смоделированы</footer>
+</main>
+
+<script>
+/* Deterministic synthetic payroll extract used as the built-in example.
+ * Every name, date and amount is simulated. The same seed gives the same
+ * table in the browser and in the build, so the downloadable sample and the
+ * "Try the example" button always match.
+ */
+(function (root) {
+  "use strict";
+
+  function rng(seed) {
+    // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const DATA = {
+    ru: {
+      header: ["Табельный номер", "ФИО", "Дата рождения", "Пол", "Подразделение", "Должность", "Грейд", "Город", "Дата приёма", "Оклад, руб.", "Премия за год, руб.", "E-mail", "Комментарий руководителя"],
+      male: { first: ["Алексей", "Дмитрий", "Сергей", "Андрей", "Максим", "Илья", "Павел", "Роман", "Олег", "Кирилл"], last: ["Смирнов", "Кузнецов", "Попов", "Васильев", "Петров", "Соколов", "Михайлов", "Новиков", "Фёдоров", "Морозов", "Волков", "Алексеев", "Лебедев", "Семёнов"] },
+      female: { first: ["Анна", "Мария", "Елена", "Ольга", "Наталья", "Ирина", "Татьяна", "Светлана", "Юлия", "Екатерина"], last: ["Смирнова", "Кузнецова", "Попова", "Васильева", "Петрова", "Соколова", "Михайлова", "Новикова", "Фёдорова", "Морозова", "Волкова", "Алексеева", "Лебедева", "Семёнова"] },
+      genders: ["М", "Ж"],
+      cities: ["Москва", "Москва", "Москва", "Новосибирск", "Екатеринбург"],
+      mail: "company.ru",
+      units: [
+        { unit: "Продажи", jobs: [["Менеджер по продажам", 9, 95000], ["Старший менеджер по продажам", 11, 130000], ["Руководитель отдела продаж", 14, 230000]] },
+        { unit: "Финансы", jobs: [["Бухгалтер", 9, 90000], ["Финансовый аналитик", 11, 140000], ["Финансовый директор", 18, 520000]] },
+        { unit: "IT", jobs: [["Разработчик", 12, 210000], ["Ведущий разработчик", 14, 290000], ["Тестировщик", 10, 120000]] },
+        { unit: "HR", jobs: [["Специалист по подбору", 9, 85000], ["HR бизнес-партнёр", 12, 160000]] },
+        { unit: "Склад", jobs: [["Кладовщик", 6, 60000], ["Начальник склада", 11, 125000]] },
+      ],
+      comments: ["", "", "", "Кандидат в кадровый резерв", "Просил пересмотр оклада, телефон для связи +7 912 345-67-89", "Замещает руководителя на время отпуска", "", "Согласовать премию с {surname}ым", ""],
+      date: (d, m, y) => `${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")}.${y}`,
+      id: (n) => String(10200 + n * 7),
+    },
+    en: {
+      header: ["Employee ID", "Full name", "Date of birth", "Gender", "Department", "Job title", "Grade", "Location", "Hire date", "Base salary, EUR", "Annual bonus, EUR", "Email", "Manager comment"],
+      male: { first: ["James", "David", "Daniel", "Thomas", "Michael", "Lucas", "Mark", "Paul", "Adam", "Peter"], last: ["Walker", "Bennett", "Hughes", "Carter", "Morgan", "Turner", "Parker", "Collins", "Foster", "Reed", "Hayes", "Brooks", "Price", "Ward"] },
+      female: { first: ["Emma", "Sophie", "Laura", "Anna", "Claire", "Julia", "Sarah", "Helen", "Maria", "Kate"], last: ["Walker", "Bennett", "Hughes", "Carter", "Morgan", "Turner", "Parker", "Collins", "Foster", "Reed", "Hayes", "Brooks", "Price", "Ward"] },
+      genders: ["M", "F"],
+      cities: ["Madrid", "Madrid", "Madrid", "Barcelona", "Lisbon"],
+      mail: "company.example",
+      units: [
+        { unit: "Sales", jobs: [["Sales Manager", 9, 38000], ["Senior Sales Manager", 11, 52000], ["Head of Sales", 14, 85000]] },
+        { unit: "Finance", jobs: [["Accountant", 9, 36000], ["Financial Analyst", 11, 50000], ["Chief Financial Officer", 18, 160000]] },
+        { unit: "IT", jobs: [["Software Engineer", 12, 62000], ["Lead Engineer", 14, 82000], ["QA Engineer", 10, 44000]] },
+        { unit: "HR", jobs: [["Recruiter", 9, 34000], ["HR Business Partner", 12, 56000]] },
+        { unit: "Warehouse", jobs: [["Warehouse Operative", 6, 24000], ["Warehouse Manager", 11, 47000]] },
+      ],
+      comments: ["", "", "", "Succession candidate", "Asked for a pay review, call +34 612 345 678", "Covers for the manager during leave", "", "Agree the bonus with {surname}", ""],
+      date: (d, m, y) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+      id: (n) => "E" + String(10200 + n * 7),
+    },
+  };
+
+  // Headcount per job, in unit order. A single CFO and a single Head of Sales
+  // are deliberate: they are the rows anyone can recognise without a name.
+  const COUNTS = [[6, 3, 1], [3, 2, 1], [5, 2, 3], [3, 2], [5, 1]];
+
+  function makeSample(lang) {
+    const L = DATA[lang];
+    const r = rng(20270111);
+    const pick = (arr) => arr[Math.floor(r() * arr.length)];
+    const rows = [L.header];
+    const people = [];
+    let n = 0;
+    L.units.forEach((u, ui) => {
+      u.jobs.forEach(([job, grade, base], ji) => {
+        for (let k = 0; k < COUNTS[ui][ji]; k++) {
+          n++;
+          const female = r() < 0.45;
+          const g = female ? L.female : L.male;
+          const first = pick(g.first), last = pick(g.last);
+          const name = lang === "ru" ? `${last} ${first}` : `${first} ${last}`;
+          const by = 1970 + Math.floor(r() * 32), bm = 1 + Math.floor(r() * 12), bd = 1 + Math.floor(r() * 28);
+          const hy = 2012 + Math.floor(r() * 14), hm = 1 + Math.floor(r() * 12), hd = 1 + Math.floor(r() * 28);
+          const salary = Math.round((base * (0.9 + r() * 0.22)) / 500) * 500;
+          const bonus = Math.round((salary * (0.6 + r() * 1.4)) / 1000) * 1000;
+          const city = job.match(/директор|Head|Chief/i) ? L.cities[0] : pick(L.cities);
+          const mail = `${lang === "ru" ? "u" + (1000 + n) : (first[0] + last).toLowerCase()}@${L.mail}`;
+          people.push({ last });
+          rows.push([L.id(n), name, L.date(bd, bm, by), female ? L.genders[1] : L.genders[0], u.unit, job, String(grade), city, L.date(hd, hm, hy), String(salary), String(bonus), mail, ""]);
+        }
+      });
+    });
+    // Comments are filled after all people exist, so a comment can name a colleague.
+    for (let i = 1; i < rows.length; i++) {
+      const c = L.comments[i % L.comments.length];
+      rows[i][12] = c.replace("{surname}", people[(i * 5) % people.length].last);
+    }
+    return rows;
+  }
+
+  const api = { makeSample };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.CBLSample = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Anonymiser engine: parsing, column detection, transformations, small-group
+ * check and re-identification. No DOM and no network: the page and the Node
+ * checks share this file, so what the checks prove is what the page runs.
+ */
+(function (root) {
+  "use strict";
+
+  // ---------- parsing ----------
+
+  function detectDelimiter(text) {
+    const first = text.split(/\r?\n/).find((l) => l.trim()) || "";
+    let best = ",", bestCount = -1;
+    for (const d of ["\t", ";", ",", "|"]) {
+      let count = 0, q = false;
+      for (const ch of first) {
+        if (ch === '"') q = !q;
+        else if (ch === d && !q) count++;
+      }
+      if (count > bestCount) { best = d; bestCount = count; }
+    }
+    return best;
+  }
+
+  function parseTable(text, delimiter) {
+    text = text.replace(/^﻿/, "");
+    const d = delimiter || detectDelimiter(text);
+    const rows = [];
+    let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; } else q = false;
+        } else cell += ch;
+      } else if (ch === '"' && cell === "") q = true;
+      else if (ch === d) { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    const clean = rows.filter((r) => r.some((c) => c.trim() !== ""));
+    if (!clean.length) return { header: [], rows: [], delimiter: d };
+    const width = Math.max(...clean.map((r) => r.length));
+    const pad = (r) => { const x = r.map((c) => c.trim()); while (x.length < width) x.push(""); return x; };
+    const header = pad(clean[0]).map((h, i) => h || `#${i + 1}`);
+    return { header, rows: clean.slice(1).map(pad), delimiter: d };
+  }
+
+  function decodeBytes(buf) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+    catch (e) { return new TextDecoder("windows-1251").decode(buf); }
+  }
+
+  function toCSV(header, rows, d) {
+    const esc = (v) => {
+      v = v == null ? "" : String(v);
+      return /["\n\r]/.test(v) || v.includes(d) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    return [header, ...rows].map((r) => r.map(esc).join(d)).join("\r\n") + "\r\n";
+  }
+
+  // ---------- detection ----------
+
+  const RX = {
+    email: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+    phone: /\+?\d[\d\s().-]{7,}\d/g,
+    snils: /\b\d{3}-\d{3}-\d{3}[\s-]\d{2}\b/g,
+  };
+
+  // Header patterns, both languages. Order matters: the first match wins.
+  const HEADER_RULES = [
+    ["id", /(таб\.?\s*(№|номер|н)|табельн|^id$|employee\s*(id|no|number)|staff\s*(id|no)|personnel\s*(no|number)|номер сотрудника)/i],
+    ["birth", /(рожд|birth|^dob$)/i],
+    ["hire", /(при[её]м|hire|start date|дата начала|joining)/i],
+    ["name", /(фио|ф\.и\.о|фамилия|^имя|отчество|сотрудник$|^сотрудник|full\s*name|^name$|employee\s*name|surname|first\s*name|last\s*name)/i],
+    ["email", /(e-?mail|почта)/i],
+    ["phone", /(телефон|phone|mobile|^моб)/i],
+    ["snils", /снилс/i],
+    ["taxid", /(^инн$|инн\b|tax\s*id|\bssn\b|national\s*insurance|\bnin\b|паспорт|passport|\bdni\b|\bnie\b)/i],
+    ["address", /(адрес|address|улица|street|postcode|индекс\s*почт)/i],
+    ["gender", /^(пол|gender|sex)$/i],
+    ["age", /^(возраст|age)$/i],
+    ["text", /(коммент|примечан|comment|note|remark|описан)/i],
+    ["money", /(оклад|зарплат|^зп|премия|бонус|доход|ставк|фот|надбавк|доплат|salary|\bpay\b|bonus|\bbase\b|wage|compensation|income|allowance|\bctc\b)/i],
+    ["quasi", /(подразд|отдел|департамент|дирекц|должност|позици|грейд|разряд|город|филиал|регион|юрлиц|юр\.\s*лиц|офис|department|division|\bunit\b|position|\bjob\b|title|grade|level|band|city|location|office|entity|country|site)/i],
+  ];
+
+  function isDate(v) {
+    return /^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$/.test(v) || /^\d{4}-\d{1,2}-\d{1,2}$/.test(v);
+  }
+
+  function parseNumber(v) {
+    if (v == null) return NaN;
+    let s = String(v).replace(/[\s  ]/g, "").replace(/[^\d.,-]/g, "");
+    if (!s) return NaN;
+    if (s.includes(",") && s.includes(".")) {
+      s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    } else if (s.includes(",")) {
+      const parts = s.split(",");
+      s = parts.length === 2 && parts[1].length !== 3 ? parts.join(".") : parts.join("");
+    }
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function share(values, test) {
+    const v = values.filter((x) => x !== "");
+    if (!v.length) return 0;
+    return v.filter(test).length / v.length;
+  }
+
+  function detectColumn(name, values) {
+    for (const [type, rx] of HEADER_RULES) if (rx.test(name.trim())) return type;
+    const one = (rx) => (x) => { rx.lastIndex = 0; const m = x.match(rx); return !!m && m[0].length >= x.length * 0.6; };
+    if (share(values, one(RX.email)) > 0.5) return "email";
+    if (share(values, one(RX.snils)) > 0.5) return "snils";
+    if (share(values, one(RX.phone)) > 0.5) return "phone";
+    if (share(values, isDate) > 0.7) return "date";
+    if (share(values, (x) => !Number.isNaN(parseNumber(x)) && /\d/.test(x)) > 0.8) return "number";
+    if (share(values, (x) => x.length > 40) > 0.3) return "text";
+    return "other";
+  }
+
+  const DEFAULT_ACTION = {
+    id: "pseudo", name: "pseudo", email: "drop", phone: "drop", snils: "drop", taxid: "drop",
+    address: "drop", birth: "ageband", hire: "year", date: "year", gender: "keep", age: "ageband",
+    text: "drop", money: "keep", quasi: "keep", number: "keep", other: "keep",
+  };
+
+  // Which actions make sense for a column type; the first is the default.
+  const ACTIONS_FOR = {
+    id: ["pseudo", "drop", "keep"],
+    name: ["pseudo", "drop", "keep"],
+    email: ["drop", "pseudo", "keep"],
+    phone: ["drop", "keep"],
+    snils: ["drop", "keep"],
+    taxid: ["drop", "keep"],
+    address: ["drop", "rare", "keep"],
+    birth: ["ageband", "year", "drop", "keep"],
+    hire: ["year", "drop", "keep"],
+    date: ["year", "keep", "drop"],
+    age: ["ageband", "keep", "drop"],
+    gender: ["keep", "drop"],
+    text: ["drop", "keep"],
+    // Amounts stay exact or leave: the file is made for calculations.
+    money: ["keep", "drop"],
+    number: ["keep", "drop"],
+    quasi: ["keep", "rare", "drop"],
+    other: ["keep", "rare", "drop"],
+  };
+
+  // Columns that, with others, can point at one person even without a name.
+  const QUASI_TYPES = new Set(["quasi", "gender", "birth", "hire", "date", "age", "address", "other"]);
+
+  function analyse(table) {
+    const cols = table.header.map((name, i) => {
+      const values = table.rows.map((r) => r[i]);
+      const type = detectColumn(name, values);
+      const example = values.find((v) => v !== "") || "";
+      return { index: i, name, type, action: DEFAULT_ACTION[type], actions: ACTIONS_FOR[type], example };
+    });
+    // One code per person reads better than two: with a name column present,
+    // the employee ID is removed by default (it can still be switched to a code).
+    if (cols.some((c) => c.type === "name")) cols.forEach((c) => { if (c.type === "id") c.action = "drop"; });
+    return cols;
+  }
+
+  // ---------- transformations ----------
+
+  function parseDate(v) {
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v);
+    if (m) return { y: +m[1], m: +m[2], d: +m[3] };
+    m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/.exec(v);
+    if (m) {
+      let y = +m[3];
+      if (y < 100) y += y > 40 ? 1900 : 2000;
+      return { y, m: +m[2], d: +m[1] };
+    }
+    return null;
+  }
+
+  function ageAt(dob, ref) {
+    let a = ref.getFullYear() - dob.y;
+    if (ref.getMonth() + 1 < dob.m || (ref.getMonth() + 1 === dob.m && ref.getDate() < dob.d)) a--;
+    return a;
+  }
+
+  function band(age) {
+    if (age < 25) return "<25";
+    if (age < 35) return "25-34";
+    if (age < 45) return "35-44";
+    if (age < 55) return "45-54";
+    return "55+";
+  }
+
+  function shuffled(arr, random) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function escapeRx(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  /**
+   * Which column names the employee and which one tells full namesakes apart. A
+   * manager's name is never paired with the employee's number. A name split into
+   * surname and first name columns is compared as a whole (parts).
+   */
+  function whoIsWho(columns) {
+    const names = columns.filter((c) => c.type === "name" && !/руковод|начальник|менеджер|manager|supervisor/i.test(c.name));
+    const person = names[0] || null;
+    const part = /^(фамилия|имя|отчество|surname|(first|last|middle)\s*name)$/i;
+    const parts = !person ? [] : part.test(person.name) ? names.filter((c) => part.test(c.name)) : [person];
+    return { person, parts, number: columns.find((c) => c.type === "id") || null };
+  }
+
+  /** Names met in several rows: told apart by the employee number, or not (unclear). */
+  function sameNames(table, who) {
+    const seen = new Map();
+    table.rows.forEach((r) => {
+      const name = who.parts.map((c) => r[c.index]).filter(Boolean).join(" ");
+      if (!name) return;
+      if (!seen.has(name)) seen.set(name, []);
+      seen.get(name).push(who.number ? r[who.number.index] : "");
+    });
+    const told = [], unclear = [];
+    seen.forEach((numbers, name) => {
+      if (numbers.length < 2) return;
+      if (numbers.includes("")) unclear.push(name);
+      else if (new Set(numbers).size > 1) told.push(name);
+    });
+    return { told, unclear };
+  }
+
+  /**
+   * Applies the chosen actions. opts: { k, labels, random, today, skip, codes }.
+   * Returns the new table, the key (code, original, column and, for employees, their
+   * number), the skipped rows in the same layout (removed) and a report.
+   * An employee is a name plus the employee number, even when the number column is
+   * removed: full namesakes, also in the same job, get different codes.
+   * codes: an object kept by the caller for one loaded table. Codes drawn once stay
+   * the same on every later run, so a file saved earlier never gets other people's
+   * names back.
+   */
+  function transform(table, columns, opts) {
+    const k = opts.k || 3;
+    const random = opts.random || Math.random;
+    const today = opts.today || new Date();
+    const L = opts.labels;
+    const out = table.rows.map(() => []);
+    const header = [];
+    const key = [];
+    const report = [];
+
+    const who = whoIsWho(columns);
+    const paired = (c) => c === who.person && who.number;
+    const idOf = (c, r) => (r[c.index] !== "" && paired(c) && r[who.number.index] ? `${r[c.index]}\u0001${r[who.number.index]}` : r[c.index]);
+
+    const codeMaps = {};
+    const cache = opts.codes || {};
+    const used = new Set(Object.values(cache).map((x) => x.prefix));
+    columns.forEach((c) => {
+      if (c.action !== "pseudo") return;
+      if (!cache[c.index]) cache[c.index] = drawCodes(c);
+      const map = cache[c.index].map;
+      codeMaps[c.index] = map;
+      map.forEach((code, id) => {
+        const [orig, number] = id.split("\u0001");
+        key.push(who.number ? [code, orig, c.name, number || ""] : [code, orig, c.name]);
+      });
+    });
+    function drawCodes(c) {
+      const uniq = [...new Set(table.rows.map((r) => idOf(c, r)).filter((v) => v !== ""))];
+      let prefix = c.type === "name" ? "EMP" : c.type === "id" ? "ID" : "X";
+      for (let n = 2; used.has(prefix); n++) prefix = prefix.replace(/\d*$/, "") + n;
+      used.add(prefix);
+      // Numbers are drawn from a range a thousand times wider than the list. With
+      // 1, 2, 3 every table would share its codes, and the key of another table
+      // would quietly return other people's names.
+      const low = 10 ** Math.min(6, Math.max(4, String(uniq.length * 1000).length - 1));
+      const span = low * 9;
+      const map = new Map(), taken = new Set();
+      shuffled(uniq, random).forEach((v) => {
+        let n = Math.floor(random() * span);
+        while (taken.has(n)) n = (n + 1) % span;
+        taken.add(n);
+        map.set(v, `${prefix}-${low + n}`);
+      });
+      return { prefix, map };
+    }
+
+    let namesakes = { told: [], unclear: [] };
+
+    columns.forEach((c) => {
+      const vals = table.rows.map((r) => r[c.index]);
+      if (c.action === "drop") { report.push([c.name, L.rDrop]); return; }
+      header.push(c.name);
+      let col;
+      let note = L.rKeep;
+      if (c.action === "pseudo") {
+        col = table.rows.map((r) => (r[c.index] === "" ? "" : codeMaps[c.index].get(idOf(c, r))));
+        note = L.rPseudo.replace("{n}", codeMaps[c.index].size);
+        if (c === who.person) {
+          namesakes = sameNames(table, who);
+          if (namesakes.told.length) note += L.rTwins.replace("{n}", namesakes.told.length);
+        }
+      } else if (c.action === "year") {
+        col = vals.map((v) => { const d = parseDate(v); return d ? String(d.y) : v ? "?" : ""; });
+        note = L.rYear;
+      } else if (c.action === "ageband") {
+        col = vals.map((v) => {
+          if (v === "") return "";
+          const d = parseDate(v);
+          if (d) return band(ageAt(d, today));
+          const n = parseNumber(v);
+          return Number.isNaN(n) ? "?" : band(n);
+        });
+        note = L.rAgeband;
+      } else if (c.action === "rare") {
+        const counts = new Map();
+        vals.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
+        let merged = 0;
+        col = vals.map((v) => { if (v !== "" && counts.get(v) < k) { merged++; return L.other; } return v; });
+        note = L.rRare.replace("{n}", merged).replace("{k}", k);
+      } else {
+        col = vals.slice();
+      }
+      col.forEach((v, i) => out[i].push(v));
+      report.push([c.name, note]);
+    });
+
+    // Excluded rows leave last: codes and rare values are counted over
+    // the whole table, so excluding someone changes nothing in the other rows.
+    const source = table.rows.map((r, i) => i).filter((i) => !(opts.skip && opts.skip.has(i)));
+    if (source.length < out.length) report.push([L.rCut, L.rCutNote.replace("{n}", out.length - source.length)]);
+    const kept = new Set(source);
+    return { header, rows: source.map((i) => out[i]), removed: out.filter((r, i) => !kept.has(i)), source, key, report, namesakes, idName: who.number ? who.number.name : "" };
+  }
+
+  // A sum, not a phone: up to 9 digits in a row or digits grouped by three, then
+  // decimals and a currency sign. Ten and more digits in a row may be a phone.
+  const AMOUNT = /^\s*-?(\d{1,9}|\d{1,3}([\s.,'’]\d{3}){1,3})([.,]\d+)?\s*(₽|руб\.?|р\.|[$€£]|[A-Z]{3})?\s*$/i;
+
+  /** Leaks left in kept columns: contacts (their count), direct identifiers (-1), comments (-2). */
+  function leaks(table, columns) {
+    const found = [];
+    columns.forEach((c) => {
+      if (c.action !== "keep" && c.action !== "rare") return;
+      let n = 0;
+      table.rows.forEach((r) => {
+        const v = r[c.index] || "";
+        if (["money", "number"].includes(c.type) && AMOUNT.test(v)) return;
+        [RX.email, RX.snils, RX.phone].forEach((rx) => { rx.lastIndex = 0; if (rx.test(v)) n++; });
+      });
+      if (n && !["email", "phone", "snils"].includes(c.type)) found.push([c.name, n]);
+      if (["id", "name", "email", "phone", "snils", "taxid", "address"].includes(c.type)) found.push([c.name, -1]);
+      if (c.type === "text") found.push([c.name, -2]);
+    });
+    return found;
+  }
+
+  /** Groups smaller than k over the kept quasi-identifying columns of the result.
+   *  members: row numbers, in the original table, of everyone in those groups. */
+  function smallGroups(result, columns, k) {
+    const kept = columns.filter((c) => c.action !== "drop");
+    const idx = [];
+    kept.forEach((c, i) => {
+      if (QUASI_TYPES.has(c.type) && ["keep", "rare", "year", "ageband"].includes(c.action)) idx.push(i);
+    });
+    if (!idx.length) return { columns: [], groups: [], rows: 0, members: [] };
+    const counts = new Map();
+    const keys = result.rows.map((r) => idx.map((i) => r[i]).join("\u0001"));
+    keys.forEach((key) => counts.set(key, (counts.get(key) || 0) + 1));
+    const members = result.source.filter((row, i) => counts.get(keys[i]) < k);
+    const groups = [];
+    let rows = 0;
+    counts.forEach((n, key) => { if (n < k) { groups.push({ values: key.split("\u0001"), n }); rows += n; } });
+    groups.sort((a, b) => a.n - b.n || a.values.join().localeCompare(b.values.join()));
+    return { columns: idx.map((i) => result.header[i]), groups, rows, members };
+  }
+
+  /**
+   * Greedy plan: drop or merge rare values, one at a time, the kept quasi column that removes the
+   * most rows from small groups, until none are left or nothing helps.
+   * Returns [{ index, name, action, rows }] where rows is what remains after the step.
+   */
+  function suggestions(table, columns, opts) {
+    const fixed = Object.assign({}, opts, { random: () => 0.5 });
+    const count = (cols) => smallGroups(transform(table, cols, fixed), cols, opts.k).rows;
+    // Only the columns the check looks at: codes and comments don't affect groups.
+    let cols = columns.filter((c) => QUASI_TYPES.has(c.type)).map((c) => Object.assign({}, c));
+    let current = count(cols);
+    const steps = [];
+    while (current > 0 && steps.length < 6) {
+      let best = null;
+      cols.forEach((c, i) => {
+        if (!QUASI_TYPES.has(c.type) || c.action === "drop") return;
+        // "rare" keeps the column readable, so it wins a tie with "drop".
+        const tries = (c.actions || []).includes("rare") && c.action !== "rare" ? ["rare", "drop"] : ["drop"];
+        tries.forEach((action) => {
+          const alt = cols.map((x, j) => (j === i ? Object.assign({}, x, { action }) : x));
+          const rows = count(alt);
+          if (rows < current && (!best || rows < best.rows)) best = { index: c.index, name: c.name, action, rows, cols: alt };
+        });
+      });
+      if (!best) break;
+      steps.push({ index: best.index, name: best.name, action: best.action, rows: best.rows });
+      cols = best.cols;
+      current = best.rows;
+    }
+    return steps;
+  }
+
+  /** Returns text => { text, replaced, unknown } that puts originals back. */
+  function codeReader(key) {
+    const map = new Map(key.map(([code, orig]) => [code, orig]));
+    const prefixes = [...new Set(key.map(([code]) => code.replace(/-\d+$/, "")))];
+    if (!prefixes.length) return (text) => ({ text, replaced: 0, unknown: 0 });
+    const rx = new RegExp(`\\b(?:${prefixes.map(escapeRx).join("|")})-\\d+\\b`, "g");
+    return (text) => {
+      let replaced = 0, unknown = 0;
+      text = text.replace(rx, (code) => {
+        if (!map.has(code)) { unknown++; return code; }
+        replaced++;
+        return map.get(code);
+      });
+      return { text, replaced, unknown };
+    };
+  }
+
+  const CODE = /^(?:EMP|ID|X)\d*-\d+$/;
+  const same = (h) => h.toLowerCase().replace(/[\s\u00a0]+/g, " ").trim();
+
+  /**
+   * The table that came back from the AI tool, with names, plus the rows taken out
+   * before sending. saved: { key, header, removed, idName }. Removed rows go last;
+   * columns the AI tool added stay empty in them. The employee number goes next to
+   * the name unless the file has it already: without it full namesakes look alike.
+   * comma: write decimals with a comma, as Russian Excel expects.
+   */
+  function restoreTable(text, saved, opts) {
+    const t = parseTable(text);
+    const codesAt = (rows, j) => rows.filter((r) => CODE.test(r[j] || "")).length;
+    let replaced = 0, unknown = 0;
+    const count = (r) => { replaced += r.replaced; unknown += r.unknown; return r.text; };
+
+    // The column of employee codes: names go there, numbers next to them. Anywhere
+    // else a full namesake's number is written after the name.
+    const numbers = new Map(saved.key.filter((k) => k[3]).map((k) => [k[0], k[3]]));
+    const times = new Map();
+    saved.key.forEach((k) => { if (numbers.has(k[0])) times.set(k[1], (times.get(k[1]) || 0) + 1); });
+    const plain = codeReader(saved.key);
+    const full = codeReader(saved.key.map((k) => [k[0], numbers.has(k[0]) && times.get(k[1]) > 1 ? `${k[1]} (${numbers.get(k[0])})` : k[1]]));
+    const main = t.header.findIndex((h, j) => t.rows.some((r) => numbers.has(r[j])));
+    const read = (v, j) => (j === main ? plain : full)(v);
+
+    // Where each column of the removed rows goes in the returned file.
+    const header = saved.header || [], removed = saved.removed || [];
+    const names = t.header.map(same);
+    const target = header.map((h) => names.indexOf(same(h)));
+    // A code column renamed by the AI tool is still recognised by its codes.
+    header.forEach((h, i) => {
+      if (target[i] >= 0) return;
+      const code = (removed.find((r) => CODE.test(r[i] || "")) || [])[i];
+      if (!code) return;
+      const prefix = code.replace(/\d+$/, "");
+      target[i] = t.header.findIndex((x, j) => !target.includes(j) && t.rows.some((r) => CODE.test(r[j]) && r[j].startsWith(prefix)));
+    });
+    const missing = removed.length ? header.filter((h, i) => target[i] < 0) : [];
+
+    // Someone already in the file is not added twice. A shared code is not enough:
+    // without employee numbers two namesakes have one code, so the whole row has to match.
+    // Amounts are compared as numbers: the AI tool may write 60000 as 60 000.00.
+    const plainValue = (v) => { const n = /\p{L}/u.test(v) ? NaN : parseNumber(v); return Number.isNaN(n) ? v : String(n); };
+    const codeCols = header.map((h, i) => i).filter((i) => target[i] >= 0 && codesAt(removed, i));
+    const matched = header.map((h, i) => i).filter((i) => target[i] >= 0);
+    const present = new Set(t.rows.map((r) => matched.map((i) => plainValue(r[target[i]])).join("\u0001")));
+    const extra = codeCols.length ? removed.filter((r) => !present.has(matched.map((i) => plainValue(r[i] || "")).join("\u0001"))) : [];
+
+    const rows = t.rows.map((r) => r.map((v, j) => count(read(v, j))));
+    const added = extra.map((r) => {
+      const row = t.header.map(() => "");
+      target.forEach((j, i) => { if (j >= 0) row[j] = read(r[i] || "", j).text; });
+      return row;
+    });
+    if (opts && opts.comma) t.header.forEach((h, j) => {
+      const vals = rows.map((r) => r[j]).filter((v) => v !== "");
+      if (vals.length && vals.every((v) => /^-?\d+(\.\d+)?$/.test(v)) && vals.some((v) => v.includes("."))) {
+        rows.forEach((r) => { r[j] = r[j].replace(".", ","); });
+      }
+    });
+    const all = rows.concat(added);
+    let head = t.header;
+    const idCodes = new Set(saved.key.filter((k) => k[2] === saved.idName).map((k) => k[0]));
+    const hasNumber = names.includes(same(saved.idName || "")) || t.rows.some((r) => r.some((v) => idCodes.has(v)));
+    if (main >= 0 && saved.idName && !hasNumber) {
+      const from = target.indexOf(main);
+      const codes = [...t.rows.map((r) => r[main]), ...extra.map((r) => (from < 0 ? "" : r[from]))];
+      all.forEach((r, i) => r.splice(main + 1, 0, numbers.get(codes[i]) || ""));
+      head = [...t.header.slice(0, main + 1), saved.idName, ...t.header.slice(main + 1)];
+    }
+    return { header: head, rows: all, replaced, unknown, added: added.length, lost: removed.length && !codeCols.length ? removed.length : 0, missing };
+  }
+
+  /** The key file: codes, then (after a marker line) the rows taken out of the table. */
+  function keyRows(saved, marker) {
+    if (!saved.removed.length) return saved.key;
+    return [...saved.key, [marker], saved.header, ...saved.removed];
+  }
+
+  function parseKey(text, marker) {
+    const t = parseTable(text);
+    const cut = t.rows.findIndex((r) => r[0] === marker && r.slice(1).every((v) => !v));
+    const codes = cut < 0 ? t.rows : t.rows.slice(0, cut);
+    const key = codes.filter((r) => CODE.test(r[0]) && r[1]).map((r) => [r[0], r[1], r[2] || "", r[3] || ""]);
+    const idName = key.some((k) => k[3]) ? t.header[3] : "";
+    const rest = cut < 0 ? [] : t.rows.slice(cut + 1);
+    let width = rest.length ? rest[0].length : 0;
+    while (width && !rest[0][width - 1]) width--;
+    return { key, idName, header: rest.length ? rest[0].slice(0, width) : [], removed: rest.slice(1).map((r) => r.slice(0, width)) };
+  }
+
+  const api = { parseTable, detectDelimiter, decodeBytes, toCSV, analyse, transform, leaks, smallGroups, suggestions, restoreTable, keyRows, parseKey, parseNumber, parseDate, band };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.CBLAnon = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+  const T = {"lang":"ru","title":"Обезличивание персональных данных для работы с нейросетями","description":"Заменяет ФИО кодами, удаляет контакты и проверяет, кого ещё можно узнать по должности, подразделению и городу. Таблица с зарплатами обрабатывается в браузере и остаётся на вашем компьютере.","h1a":"Обезличивание персональных данных","h1b":"для работы с нейросетями","methodBtn":"Как устроен инструмент","sourceDemo":"Смоделированные данные · 37 сотрудников","sourceOwn":"{name} · строк: {rows}","themeAuto":"Тема: авто","themeLight":"Тема: светлая","themeDark":"Тема: тёмная","lead":["Передача персональных данных сотрудников в публичные нейросети нарушает требования законодательства и корпоративные политики безопасности.","Инструмент помогает подготовить зарплатные таблицы для анализа с помощью нейросетей без передачи им исходных персональных данных.",{"title":"Что он делает:","items":[["Заменяет","ФИО сотрудников уникальными кодами"],["Удаляет","контакты, табельные номера и другие прямые идентификаторы"],["Проверяет","возможность косвенной идентификации"],["Подсказывает","какие данные стоит удалить или обобщить"],["Позволяет","восстановить ФИО после получения результатов анализа"]]},"Расчёт идёт в вашем браузере: файл никуда не отправляется, страница работает и без интернета.","Исходная таблица и ключ соответствия остаются на вашем компьютере.","Обезличенный файл отдавайте в нейросеть, которую одобрила компания."],"s1":"1. Загружаем таблицу","s1hint":"Нужен файл CSV. В Excel откройте «Файл», «Сохранить как» и выберите тип CSV.","s1totalsB":"Уберите из файла итоги и подытоги.","s1totals":"Инструмент примет такую строку за сотрудника, и нейросеть может посчитать эти суммы дважды.","fileLabel":"Выбрать файл","sampleBtn":"Взять пример","sampleNote":"37 сотрудников, данные смоделированы","sampleDl":"Скачать пример CSV","next":"Дальше откроются ещё три шага:","next2":"Колонки вашей таблицы: для каждой выбираете, удалить её, заменить кодами или оставить.","next3":"Проверка малых групп: кого можно узнать без ФИО, по сочетанию должности, грейда и города.","next4":"Первые 8 строк обезличенной таблицы и кнопки, чтобы скачать файл и ключ.","loaded":"Загружено строк: {rows}, колонок: {cols}","empty":"В файле нет строк под заголовком. Проверьте, что в CSV сохранён нужный лист.","s2":"2. Решаем, что сделать с каждой колонкой","s2hint":"Тип колонки определяется по заголовку и содержимому. Проверьте и поменяйте, где нужно.","thCol":"Колонка","thType":"Что в ней","thEx":"Пример","thAct":"Что делаем","t_id":"Табельный номер","t_name":"ФИО","t_email":"E-mail","t_phone":"Телефон","t_snils":"СНИЛС","t_taxid":"ИНН, паспорт","t_address":"Адрес","t_birth":"Дата рождения","t_hire":"Дата приёма","t_date":"Дата","t_gender":"Пол","t_age":"Возраст","t_text":"Комментарии","t_money":"Деньги","t_number":"Число","t_quasi":"Подразделение, должность, грейд, город","t_other":"Прочее","a_keep":"Оставить как есть","a_drop":"Удалить колонку","a_pseudo":"Заменить кодом","a_year":"Оставить только год","a_ageband":"Возрастная группа","a_rare":"Редкие значения в «Прочие»","s3":"3. Проверяем, кого можно узнать без имени","s3hint":"Подразделение, должность, грейд, город и год приёма в результирующей обезличенной таблице могут указывать на конкретного сотрудника, если в группе меньше {k} строк.","kOk":"Групп меньше {k} строк нет: по проверенным признакам сотрудника не выделить.","kBad":"{rows} из {total} строк попадают в группы меньше {k}. По ним сотрудника можно узнать без ФИО.","kCols":"Проверены колонки: {cols}.","kNone":"Признаков для проверки не осталось.","planTitle":"Что поможет, по шагам","planDrop":"Удалить колонку «{col}»: останется {rows}","planRare":"В «{col}» объединить редкие значения: останется {rows}","planApply":"Применить эти шаги","planLeft":"Оставшиеся строки обычно единичные должности: такого сотрудника узнают по должности и грейду. Когда примените шаги, этих сотрудников можно исключить из файла одной кнопкой.","cutTitle":"Исключить узнаваемых сотрудников","cutHint":"Дальше упрощать колонки бесполезно: этих сотрудников узнают по единичной должности и грейду. Исключите их из файла. Инструмент запомнит эти строки и допишет их обратно на шаге 5.","cutFew":"Таких строк немного. Можно не менять колонки, а исключить этих сотрудников из файла. Инструмент запомнит эти строки и допишет их обратно на шаге 5.","cutBtn":"Исключить из файла, строк: {n}","cutDone":"Исключено строк: {n} из {total}. ФОТ, средние и численность в файле теперь без них, скажите об этом нейросети. На шаге 5 эти строки вернутся в таблицу.","cutUndo":"Вернуть исключённых","cutAll":"В малые группы попали все строки. Удалите лишние колонки на шаге 2.","groupsTitle":"Самые маленькие группы","groupsN1":"1 сотрудник","groupsN2":"2 сотрудника","leakWarn":"В колонке «{col}» есть значения, похожие на e-mail или телефон ({n}). Исправьте их в таблице и загрузите её заново или удалите колонку.","directWarn":"Колонка «{col}» оставлена как есть, а в ней прямые данные сотрудника.","textWarn":"Колонка «{col}» оставлена как есть, а в тексте могут быть ФИО и другие данные сотрудников. Удалите её или проверьте каждую строку.","twinsWarn":"Одинаковые ФИО, у которых табельный номер указан не во всех строках или его нет совсем: {n} ({names}). По такой таблице не понять, один это сотрудник или полные тёзки. Укажите разным людям разные номера, одному сотруднику один и тот же, и загрузите таблицу заново.","s4":"4. Забираем результат","s4hint":"Первые 8 строк обезличенной таблицы. Скачайте и файл, и ключ. В ключе записано, какой код какому сотруднику соответствует, и лежат исключённые строки. Храните его у себя: нейросети его не отдают.","dlData":"Скачать обезличенный файл","copyData":"Скопировать для нейросети","dlKey":"Скачать ключ (только для вас)","copied":"Скопировано","reportTitle":"Что сделано","s5":"5. Возвращаем имена в файл от нейросети","s5hint":"Нейросеть добавила в таблицу свои расчёты, например сумму окладов за 12 месяцев в двух сценариях. Попросите её сохранить результат в CSV и не менять коды вида EMP-48213, затем загрузите файл сюда. Коды заменятся на ФИО. Если в исходной таблице был табельный номер, он появится рядом: по нему различите полных тёзок.","s5hint2":"Строки, исключённые на шаге 3, допишутся в конец таблицы. В новых колонках у них будет пусто: отфильтруйте пустые ячейки и досчитайте эти строки сами.","s5hint3":"Если страницу закрывали или обновляли, сначала загрузите файл ключа.","answerFile":"Загрузить файл от нейросети","keyFile":"Загрузить файл ключа","keyLoaded":"Ключ загружен. Кодов: {n}, исключённых строк: {m}","restoreBtn":"Скачать файл с именами","restored":"Кодов заменено на исходные значения: {n}.","restoredCut":"Исключённых строк дописано в конец: {n}.","restoredUnknown":"Не нашлось в ключе кодов: {n}. Похоже, файл сделан с другим ключом: загрузите ключ, скачанный вместе с этим файлом.","restoredNone":"В файле нет кодов вида EMP-48213, заменять нечего. Проверьте, что нейросеть сохранила колонку с кодами.","restoredLost":"Исключённые строки ({n}) не дописаны: в файле нет колонки с кодами.","restoredMissing":"В файле нет колонок: {cols}. У исключённых строк эти данные не вернулись.","keyBad":"Это не файл ключа. Нужен CSV, который вы скачали на шаге 4 кнопкой «Скачать ключ».","answerBad":"Это не CSV. Попросите нейросеть сохранить таблицу в CSV или пересохраните файл в Excel.","fileAnswer":"s-imenami.csv","keyCut":"Исключённые строки","noKey":"Загрузите файл ключа, который скачали вместе с обезличенной таблицей.","rulesTitle":"Важно знать","rule2":"Обезличенный файл идёт только в нейросеть, которую компания разрешила для персональных данных, например развёрнутую внутри периметра. Итоговые цифры пересчитываем у себя в Excel.","rule3":"Исходный файл, ключ и файл с именами остаются на вашем компьютере.","rule4":"Замена ФИО кодом при сохранённом ключе по 152-ФЗ остаётся обработкой персональных данных. Куда такой файл можно отправлять, решают правила вашей компании.","limitsTitle":"Чего страница не делает","limits":"Не читает XLSX напрямую: сохраните лист как CSV. Имена внутри текста не ищет, поэтому комментарии по умолчанию предлагает удалить. Не заменяет согласование со службой безопасности.","author":"Ольга Димитрова","site":"Comp Budget Lab","siteUrl":"https://olgadimitrovagit.github.io/comp-budget-lab-ru/","license":"CC BY 4.0","simulated":"пример: данные смоделированы","other":"Прочие","rDrop":"колонка удалена","rKeep":"оставлена как есть","rPseudo":"заменено кодами, всего кодов: {n}","rTwins":"; одинаковые ФИО с разными табельными номерами получили разные коды, таких ФИО: {n}","rYear":"оставлен год","rAgeband":"заменено возрастной группой","rRare":"редких значений в «Прочие»: {n} (встречались реже {k} раз)","rCut":"Исключённые строки","rCutNote":"{n}; коды и редкие значения посчитаны по всей таблице","keyHead":"Код;Исходное значение;Колонка","fileData":"obezlicheno.csv","fileKey":"klyuch-ne-otpravlyat.csv","fileSample":"primer-vygruzki.csv","delimiter":";","readError":"Это не CSV. Откройте файл в Excel, выберите «Файл», «Сохранить как», тип CSV и загрузите его снова."};
+  const A = window.CBLAnon;
+  const $ = (id) => document.getElementById(id);
+  const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  let table = null, columns = [], result = null;
+  // Codes drawn for the loaded table: they stay the same whatever is changed later.
+  let codes = {};
+  // The key for step 5: the one saved with the last file handed out, or a loaded key
+  // file, whichever came last. The answer is kept as text, so a key can come after it.
+  let active = null, answer = null, restored = null;
+  // Rows the user took out of the output. They stay out when a column or the
+  // group size changes: nobody comes back into the file unless asked to.
+  let excluded = new Set();
+
+  function download(name, text) {
+    // BOM so Excel opens Cyrillic correctly.
+    const blob = new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const t = document.createElement("textarea");
+      t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    const old = btn.textContent; btn.textContent = T.copied;
+    setTimeout(() => (btn.textContent = old), 1400);
+  }
+
+  function sampleCSV() {
+    const rows = window.CBLSample.makeSample(T.lang);
+    return A.toCSV(rows[0], rows.slice(1), T.delimiter);
+  }
+
+  // A refused file also hides the steps, so an earlier table is not taken for this one.
+  function refuse(message) {
+    table = null;
+    $("source").textContent = T.sourceDemo;
+    excluded = new Set();
+    $("status").textContent = message;
+    ["s2", "s3", "s4"].forEach((id) => ($(id).hidden = true));
+    $("next").hidden = false;
+  }
+
+  function load(text) {
+    const t = A.parseTable(text);
+    if (!t.rows.length) return refuse(T.empty);
+    table = t;
+    codes = {};
+    active = null;
+    excluded = new Set();
+    columns = A.analyse(t);
+    $("status").textContent = fmt(T.loaded, { rows: t.rows.length, cols: t.header.length });
+    renderColumns();
+    ["s2", "s3", "s4"].forEach((id) => ($(id).hidden = false));
+    $("next").hidden = true;
+    run();
+  }
+
+  function renderColumns() {
+    $("cols").innerHTML = columns.map((c, i) => {
+      const opts = c.actions.map((a) => `<option value="${a}"${a === c.action ? " selected" : ""}>${esc(T["a_" + a])}</option>`).join("");
+      return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(T["t_" + c.type])}</td><td class="ex" title="${esc(c.example)}">${esc(c.example)}</td><td><select data-i="${i}" aria-label="${esc(c.name)}">${opts}</select></td></tr>`;
+    }).join("");
+  }
+
+  // Fixed on purpose: a group of one or two people points to a person.
+  const K = 3;
+
+  // A bare "14" or "Other" says nothing on its own, so it carries its column name.
+  const named = (col, v) => (/\p{L}/u.test(v) && v !== T.other ? v : `${col}: ${v || "?"}`);
+
+  function opts() { return { k: K, labels: T, skip: excluded, codes }; }
+
+  function run() {
+    if (!table) return;
+    result = A.transform(table, columns, opts());
+
+    // Leaks: contacts left in kept columns, direct identifiers or comments kept as is.
+    $("leaks").innerHTML = A.leaks({ rows: result.source.map((i) => table.rows[i]) }, columns).map(([col, n]) => {
+      return `<div class="warn">${esc(fmt(n === -1 ? T.directWarn : n === -2 ? T.textWarn : T.leakWarn, { col, n }))}</div>`;
+    }).join("") + namesakeNote(result.namesakes.unclear);
+
+    // Small groups.
+    const g = A.smallGroups(result, columns, K);
+    $("s3hint").textContent = fmt(T.s3hint, { k: K });
+    if (!g.columns.length) {
+      $("verdict").innerHTML = `<div class="verdict ok">${esc(T.kNone)}</div>`;
+    } else if (!g.rows) {
+      $("verdict").innerHTML = `<div class="verdict ok">${esc(fmt(T.kOk, { k: K }))}</div><p class="note">${esc(fmt(T.kCols, { cols: g.columns.join(", ") }))}</p>`;
+    } else {
+      $("verdict").innerHTML = `<div class="verdict bad">${esc(fmt(T.kBad, { rows: g.rows, total: result.rows.length, k: K }))}</div><p class="note">${esc(fmt(T.kCols, { cols: g.columns.join(", ") }))}</p>`;
+    }
+    const steps = g.rows ? A.suggestions(table, columns, opts()) : [];
+    if (g.rows) {
+      const items = steps.map((s) => `<li>${esc(fmt(s.action === "rare" ? T.planRare : T.planDrop, { col: s.name, rows: s.rows }))}</li>`).join("");
+      const left = steps.length && steps[steps.length - 1].rows > 0 ? `<p class="hint">${esc(T.planLeft)}</p>` : "";
+      $("plan").innerHTML = steps.length
+        ? `<h3>${esc(T.planTitle)}</h3><ol class="plan">${items}</ol><div class="row"><button class="ghost" id="applyPlan" type="button">${esc(T.planApply)}</button></div>${left}`
+        : "";
+      const btn = $("applyPlan");
+      if (btn) btn.onclick = () => {
+        steps.forEach((s) => { const c = columns.find((x) => x.index === s.index); if (c) c.action = s.action; });
+        renderColumns(); run();
+      };
+      $("groups").innerHTML = `<h3>${esc(T.groupsTitle)}</h3><div class="groups">${g.groups.slice(0, 6).map((x) =>
+        `<div class="group"><span>${x.values.map((v, i) => esc(named(g.columns[i], v))).join(" · ")}</span> <b>${esc(x.n === 1 ? T.groupsN1 : T.groupsN2)}</b></div>`).join("")}</div>`;
+    } else {
+      $("plan").innerHTML = ""; $("groups").innerHTML = "";
+    }
+
+    renderCut(g, steps);
+
+    // Preview and report.
+    const head = `<thead><tr>${result.header.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>`;
+    const body = `<tbody>${result.rows.slice(0, 8).map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    $("preview").innerHTML = head + body;
+    $("report").innerHTML = result.report.map(([c, n]) => `<li><b>${esc(c)}</b>: ${esc(n)}</li>`).join("");
+    $("dlKey").disabled = !result.key.length && !result.removed.length;
+  }
+
+  // One name in several rows and no number to tell whether it is one person.
+  function namesakeNote(names) {
+    if (!names.length) return "";
+    const list = names.slice(0, 3).join(", ") + (names.length > 3 ? "…" : "");
+    return `<div class="warn">${esc(fmt(T.twinsWarn, { n: names.length, names: list }))}</div>`;
+  }
+
+  // Taking people out is offered once simplifying the columns no longer helps, or
+  // straight away when they are at most a tenth of the table: then losing a few
+  // rows costs less than losing a column. Never when it would empty the file.
+  function renderCut(g, steps) {
+    const total = table.rows.length;
+    const few = g.rows * 10 <= result.rows.length;
+    const offer = g.rows > 0 && g.rows < result.rows.length && (few || !steps.length);
+    const parts = [];
+    if (offer) {
+      parts.push(`<h3>${esc(T.cutTitle)}</h3><p class="hint">${esc(steps.length ? T.cutFew : T.cutHint)}</p>`);
+    } else if (g.rows && !steps.length) parts.push(`<p class="hint">${esc(T.cutAll)}</p>`);
+    const note = excluded.size ? `<div class="warn">${esc(fmt(T.cutDone, { n: excluded.size, total }))}</div>` : "";
+    parts.push(note);
+    const buttons = (offer ? `<button id="cutRows" type="button">${esc(fmt(T.cutBtn, { n: g.rows }))}</button>` : "")
+      + (excluded.size ? `<button class="ghost" id="cutUndo" type="button">${esc(T.cutUndo)}</button>` : "");
+    if (buttons) parts.push(`<div class="row">${buttons}</div>`);
+    $("cut").innerHTML = parts.join("");
+    $("cutNote").innerHTML = note;
+    if (offer) $("cutRows").onclick = () => { g.members.forEach((i) => excluded.add(i)); run(); };
+    if (excluded.size) $("cutUndo").onclick = () => { excluded = new Set(); run(); };
+  }
+
+  const plain = (s) => s.replace(/\u00a0/g, " ");
+
+  // What step 5 needs to undo the file as it is right now.
+  const snapshot = () => ({ key: result.key, header: result.header, removed: result.removed, idName: result.idName });
+
+  function keyCSV() {
+    const d = T.delimiter;
+    return A.toCSV([...plain(T.keyHead).split(d), ...(result.idName ? [result.idName] : [])], A.keyRows(snapshot(), plain(T.keyCut)), d);
+  }
+
+  /** Text of a picked CSV, or null when it is not one. */
+  async function readCSV(f) {
+    try {
+      const buf = await f.arrayBuffer();
+      // Workbooks and other binary files contain zero bytes, a CSV never does.
+      if (!/\.csv$/i.test(f.name) || new Uint8Array(buf).includes(0)) return null;
+      return A.decodeBytes(buf);
+    } catch (e) { return null; }
+  }
+
+  function renderAnswer() {
+    restored = null;
+    $("restoreRow").hidden = true;
+    if (answer === null) return;
+    const say = (list) => { $("restoreStatus").innerHTML = list.map(([bad, s]) => `<div class="${bad ? "warn" : "status"}">${esc(s)}</div>`).join(""); };
+    if (!active) return say([[true, T.noKey]]);
+    const r = A.restoreTable(answer, active, { comma: T.delimiter === ";" });
+    if (!r.rows.length) return say([[true, T.empty]]);
+    const said = [];
+    if (r.replaced) said.push([false, fmt(T.restored, { n: r.replaced }) + (r.added ? " " + fmt(T.restoredCut, { n: r.added }) : "")]);
+    if (r.unknown) said.push([true, fmt(T.restoredUnknown, { n: r.unknown })]);
+    if (!r.replaced && !r.unknown) said.push([true, T.restoredNone]);
+    if (r.lost && r.replaced) said.push([true, fmt(T.restoredLost, { n: r.lost })]);
+    else if (r.missing.length && r.replaced) said.push([true, fmt(T.restoredMissing, { cols: r.missing.join(", ") })]);
+    say(said);
+    // Codes missing from the key mean a file from another table: nothing to download then.
+    if (!r.replaced || r.unknown) return;
+    restored = r;
+    $("restoreRow").hidden = false;
+  }
+
+  // ---------- events ----------
+
+  $("file").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const text = await readCSV(f);
+    if (text === null) refuse(T.readError);
+    else {
+      load(text);
+      if (table) $("source").textContent = fmt(T.sourceOwn, { name: f.name, rows: table.rows.length });
+    }
+    e.target.value = "";
+  });
+  $("sample").addEventListener("click", () => { load(sampleCSV()); $("source").textContent = T.sourceDemo; });
+  $("sampleDl").addEventListener("click", (e) => { e.preventDefault(); download(T.fileSample, sampleCSV()); });
+  $("cols").addEventListener("change", (e) => {
+    const i = e.target.dataset.i;
+    if (i == null) return;
+    columns[+i].action = e.target.value;
+    run();
+  });
+  const dataCSV = () => { active = snapshot(); return A.toCSV(result.header, result.rows, T.delimiter); };
+  $("dlData").addEventListener("click", () => download(T.fileData, dataCSV()));
+  $("copyData").addEventListener("click", (e) => copy(dataCSV(), e.currentTarget));
+  $("dlKey").addEventListener("click", () => download(T.fileKey, keyCSV()));
+  $("keyFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const text = await readCSV(f);
+    const saved = text === null ? null : A.parseKey(text, plain(T.keyCut));
+    if (saved && saved.key.length) {
+      active = saved;
+      $("keyStatus").textContent = fmt(T.keyLoaded, { n: saved.key.length, m: saved.removed.length });
+      renderAnswer();
+    } else $("keyStatus").textContent = T.keyBad;
+    e.target.value = "";
+  });
+  $("answerFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    answer = await readCSV(f);
+    if (answer !== null) renderAnswer();
+    else {
+      restored = null;
+      $("restoreRow").hidden = true;
+      $("restoreStatus").innerHTML = `<div class="warn">${esc(T.answerBad)}</div>`;
+    }
+    e.target.value = "";
+  });
+  $("restore").addEventListener("click", () => download(T.fileAnswer, A.toCSV(restored.header, restored.rows, T.delimiter)));
+
+  // ---------- theme: auto, light, dark, as in the other tools ----------
+
+  const themes = [
+    ["themeAuto", "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 21h8M12 17v4"],
+    ["themeLight", "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"],
+    ["themeDark", "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"],
+  ];
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  let theme = 0;
+  function paint() {
+    document.documentElement.classList.toggle("dark", theme === 2 || (theme === 0 && media.matches));
+    $("themeName").textContent = T[themes[theme][0]];
+    $("themeIcon").setAttribute("d", themes[theme][1]);
+  }
+  $("theme").addEventListener("click", () => { theme = (theme + 1) % 3; paint(); });
+  media.addEventListener("change", paint);
+  paint();
+})();
+</script>
+</body>
+</html>
