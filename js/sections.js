@@ -234,64 +234,15 @@
   items.forEach((el) => io.observe(el));
 })();
 
-// Tools gallery on phones and portrait tablets (CSS turns the list into a sideways
-// scroll-snap row). Dots under it show which card is in view and jump to a card.
-// The cards appear together when the row comes into view: a card waiting off to the
-// side would otherwise stay hidden, because the reveal observer never sees it on screen.
+// Tool cards on phones: a card shows the question, the rest opens on "Details". Wider screens
+// show everything. Without this script the cards stay fully open.
 (() => {
-  const list = document.querySelector('.tools');
-  if (!list) return;
-  const cards = [...list.children];
-  const gallery = window.matchMedia('(max-width: 760px), (max-width: 1023px) and (orientation: portrait)');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const dots = document.createElement('div');
-  dots.className = 'tools-dots';
-  const buttons = cards.map((card, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label', `Инструмент ${i + 1} из ${cards.length}: ${card.querySelector('h3')?.textContent.trim() ?? ''}`);
-    b.addEventListener('click', () => {
-      list.scrollTo({ left: card.offsetLeft - cards[0].offsetLeft, behavior: still ? 'auto' : 'smooth' });
+  document.documentElement.classList.add('folds');
+  for (const button of document.querySelectorAll('.tool-more')) {
+    button.addEventListener('click', () => {
+      const open = button.closest('.tool').classList.toggle('open');
+      button.setAttribute('aria-expanded', String(open));
     });
-    dots.appendChild(b);
-    return b;
-  });
-  list.after(dots);
-
-  let current = -1;
-  const mark = () => {
-    const max = list.scrollWidth - list.clientWidth;
-    let i = 0;
-    if (max > 0 && list.scrollLeft >= max - 2) i = cards.length - 1;
-    else {
-      const x = list.scrollLeft + cards[0].offsetLeft;
-      let best = Infinity;
-      cards.forEach((c, k) => { const d = Math.abs(c.offsetLeft - x); if (d < best) { best = d; i = k; } });
-    }
-    if (i === current) return;
-    current = i;
-    buttons.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-  };
-  let queued = false;
-  list.addEventListener('scroll', () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; mark(); });
-  }, { passive: true });
-  gallery.addEventListener('change', mark);
-  mark();
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      if (!gallery.matches || !entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      cards.forEach((c, k) => {
-        c.style.setProperty('--delay', `${Math.min(k, 2) * 80}ms`);
-        c.setAttribute('data-visible', 'true');
-      });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    io.observe(list);
   }
 })();
 

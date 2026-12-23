@@ -563,32 +563,22 @@ details[open] > summary .plus::after { transform: translate(-50%, -50%) rotate(0
 /* Name in the block's white, role in the lede's grey: the same two-level contrast as heading and lede above. */
 .who b { font-weight: 500; color: var(--on-ink); font-size: 17px; }
 
-/* Tools: three equal cards in the price-card grey, no motion, so the reader compares them side by side. */
-.tools { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; gap: 0 calc(24 * var(--u)); }
 /* Same surface as the service cards: the tools read as part of one offer, not a separate band. */
 .section-tools { background: var(--bg); }
 /* One sentence per line: the promise (offline, data stays local) and the proof (Excel, formulas) read as two separate claims. */
 .section-tools .head { max-width: none; }
 .section-tools .lede { max-width: none; }
 .section-tools .lede span { display: block; }
-/* Subgrid rows line up the buttons across the three cards whatever the description length. */
-.tool { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; padding: max(24px, calc(30 * var(--u))) max(22px, calc(32 * var(--u))) max(22px, calc(28 * var(--u))); border-radius: calc(20 * var(--u)); background: radial-gradient(120% 70% at 0% 0%, #efeef4 0%, rgba(239, 238, 244, 0) 60%); box-shadow: inset 0 0 0 1px rgba(226, 225, 232, 0.3); }
-.tool h3 { font-size: max(20px, calc(26 * var(--u))); line-height: 1.2; letter-spacing: -0.025em; }
-.tool > p { margin-top: calc(14 * var(--u)); color: var(--muted); font-size: max(15px, calc(16 * var(--u))); line-height: 1.5; }
-.tool-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: calc(24 * var(--u)); padding: 12px 16px; border-radius: max(12px, calc(14 * var(--u))); background: var(--silver); color: var(--ink); font-size: max(14px, calc(15 * var(--u))); font-weight: 500; line-height: 1.25; transition: background-color 0.2s ease; }
-.tool-cta:hover { background: var(--cube-top); }
 /* Follow-up after the cards: same contacts as the hero, one step quieter. An outline button keeps the action visible but does not compete with the black hero and final buttons, which carry the main conversion.
    One row, text at the hero mail-line size (owner, 27.11): the follow-up is a footnote to the cards, and a single row keeps the whole section on one screen. Wraps to a column on narrow screens. */
 .tools-ask { margin-top: max(24px, calc(32 * var(--u))); display: flex; flex-wrap: wrap; align-items: center; gap: 14px max(16px, calc(24 * var(--u))); }
 .tools-ask-q { margin: 0; color: var(--ink); font-size: max(13px, calc(14 * var(--u))); line-height: 1.4; }
 .btn-line { height: max(44px, calc(48 * var(--u))); padding: 0 max(22px, calc(26 * var(--u))); font-size: max(14px, calc(15 * var(--u))); background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .btn-line:hover { background: var(--silver); }
-.tool-arrow { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tool-files { list-style: none; padding: 16px 0 0; margin-top: 16px; border-top: 1px solid var(--silver); align-self: start; display: grid; gap: 4px; font-size: max(14px, calc(15 * var(--u))); }
-.tool-files a { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-radius: 10px; color: var(--muted); transition: color 0.2s ease; }
-.tool-files a:hover { color: var(--ink); }
-.tool-files svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tool-cta:focus-visible, .tool-files a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* A link inside a service text: underlined, because colour alone does not set it apart from the bold ink labels. */
+.sc-link { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.sc-link:hover { text-decoration-thickness: 2px; }
+.sc-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .foot { margin-top: clamp(72px, 9vw, 136px); padding: 32px 0 40px; border-top: 1px solid var(--line); }
 .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; font-size: 14px; color: var(--muted); }
@@ -601,8 +591,6 @@ details[open] > summary .plus::after { transform: translate(-50%, -50%) rotate(0
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
   .svc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; }
   .plans { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; max-width: 640px; }
-  .tools { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
-  .tool { grid-row: auto; grid-template-rows: none; }
   .plan { grid-row: auto; grid-template-rows: none; }
 }
 
@@ -646,8 +634,6 @@ details[open] > summary .plus::after { transform: translate(-50%, -50%) rotate(0
    through an invisible ::before, so the bar's layout does not move. */
 @media (pointer: coarse) {
   .menu-toggle { width: 44px; height: 44px; margin-right: 0; }
-  .tool-files a, .tool-cta { min-height: 44px; }
-  .tool-files { --file-row: 44px; }
   /* The bar is 40px high and text links sit inline, so their visible size stays;
      an invisible ::after grows the touch area to at least 44px. */
   .btn-small, .alt-link, .foot-links a { position: relative; }
@@ -719,7 +705,7 @@ main .btn:active { transform: scale(0.97); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal, .tool-cta, .tool-files a, main .btn { transition: none; }
+  .reveal, main .btn { transition: none; }
   .js .reveal:not([data-visible]) { opacity: 1; transform: none; }
   .js .drop-head .line > span { transform: none; transition: none; }
   .qa::details-content { transition: none; }
@@ -761,43 +747,6 @@ main .btn:active { transform: scale(0.97); }
   .plan-gets { margin-top: 14px; }
   .plan-list { margin-top: 8px; gap: 6px; }
   .plan-foot { margin-top: 16px; padding-top: 14px; }
-}
-
-/* Phones and portrait tablets: the tools become a sideways gallery. Three stacked cards
-   ran past two screens; side by side each one reads whole, and the next card's edge
-   shows there is more. The list bleeds to the screen edges so a card slides out of
-   view instead of being cut at the page margin; scroll-snap stops each card at the
-   margin. sections.js adds the dots under it. Tab still reaches every link: the
-   browser scrolls a focused card into view. The subtitle under the heading is hidden
-   here so the heading, a card and the dots fit one phone screen (owner, 28.11). */
-@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
-  .section-tools .lede { display: none; }
-  .tools { display: flex; gap: 12px; margin: 0 calc(-1 * var(--pad)); padding: 4px var(--pad); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; }
-  .tools::-webkit-scrollbar { display: none; }
-  /* Cards share one height, so the text row takes the slack and the button and the rule
-     line up across cards, as the subgrid does on desktop. The file list keeps room for
-     four links: the card with three still puts its button level with the others. */
-  .tool { flex: 0 0 min(86%, 400px); scroll-snap-align: start; grid-template-rows: auto 1fr auto auto; padding: 18px 18px 14px; border-radius: 18px; }
-  /* Rows are 34px even on touch screens so the heading, a card and the question button fit
-     one phone screen (owner, 17.12); each row spans the card width, well above the 24px minimum target. */
-  .tool-files { --file-row: 34px; grid-template-rows: repeat(4, minmax(var(--file-row), auto)); padding-top: 8px; margin-top: 10px; gap: 0; }
-  .tool-files a { min-height: 34px; }
-  .tool-cta { margin-top: 12px; }
-  .section-tools .head { margin-bottom: 12px; }
-  .tools-dots { display: flex; justify-content: center; margin-top: 0; }
-  .tools-dots button { display: grid; place-items: center; width: 44px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }
-  .tools-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--silver); transition: background-color 0.2s ease, width 0.2s ease; }
-  .tools-dots button[aria-current="true"]::before { width: 20px; border-radius: 4px; background: var(--ink); }
-  .tools-dots button:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
-  .tools-ask { margin-top: 8px; gap: 8px 16px; }
-  .tools-ask-more { display: none; }
-}
-.tools-dots { display: none; }
-@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
-  .tools-dots { display: flex; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tools-dots button::before { transition: none; }
 }
 
 /* Phones: the four steps become one numbered column that fits a 390x844 screen.
@@ -859,7 +808,7 @@ main .btn:active { transform: scale(0.97); }
   .sc-tiles li::before { left: 0; top: 0.58em; }
   .svc-foot { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 12px; padding-top: 12px; }
   .sc-btn { width: 100%; height: 48px; white-space: normal; }
-  .tools, .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
   .qa summary { font-size: 17px; }
   .qa p { padding-right: 0; }
   .final .alt-link { margin-top: 0; }
@@ -936,4 +885,115 @@ main .btn:active { transform: scale(0.97); }
 @media (max-width: 760px) {
   .hero { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
   .hero-copy { flex: 1 0 auto; }
+}
+
+/* Tools: the same cards as on the portfolio page (tools/index.html, portfolio.css): the question the tool
+   answers, a cube in the corner, a black button, files under a rule. A change there is repeated here.
+   --air is the height a taller window leaves over; it goes to the inside of the cards. */
+.section-tools .wrap { max-width: max(1440px, calc(1440 * var(--u))); }
+.tools { list-style: none; padding: 0; display: grid; gap: 20px; }
+.tool { position: relative; display: grid; align-content: start; justify-items: start; padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; }
+.tool > img { position: absolute; right: -6px; top: -14px; width: 108px; height: auto; }
+.tool h3 { padding-right: 90px; font-size: 15px; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--muted); }
+.tool-q { margin-top: 28px; font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
+.tool-does { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.tool-btn { display: inline-flex; align-items: center; justify-content: center; align-self: end; min-height: 48px; margin-top: 24px; padding: 0 24px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 500; white-space: nowrap; transition: background-color .15s; }
+.tool-btn:hover { background: #2e2e38; }
+.tool-files { list-style: none; justify-self: stretch; margin-top: 24px; padding: 10px 0 0; border-top: 1px solid var(--line); line-height: 1.5; }
+.tool-files a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.tool-files a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tool-files svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #6b6b7b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tool-btn:focus-visible, .tool-files a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.tool-files a:focus-visible { border-radius: 4px; }
+/* Phones only. */
+.tool-more { display: none; }
+
+/* Tablets and narrow windows: one card in a row, the files to the right of the text. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .tool { grid-template-columns: minmax(0, 1fr) 230px; grid-template-rows: auto auto auto 1fr; column-gap: 32px; }
+  .tool > :not(img, .tool-files) { grid-column: 1; }
+  .tool-btn { align-self: start; }
+  .tool-q { margin-top: 12px; }
+  .tool-files { grid-area: 1 / 2 / 5 / 3; margin-top: 72px; }
+}
+
+/* Two cards in a row share their rows (name, question, text, button, files), so every part starts on one level. */
+@media (min-width: 1024px) {
+  .section-tools { --air: clamp(0px, (100svh - 690px) / 9, 26px); }
+  .section-tools .lede { font-size: 18px; }
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(10, auto); gap: 0 14px; }
+  .tool { grid-row: span 5; grid-template-rows: subgrid; padding-block: calc(24px + var(--air)) calc(16px + var(--air) / 2); }
+  .tool:nth-child(n + 3) { margin-top: 14px; }
+  .tool > img { width: 96px; }
+  .tool-q { margin-top: calc(18px + var(--air)); font-size: 24px; }
+  .tool-keep { white-space: nowrap; }
+  .tool-does { margin-top: calc(12px + var(--air) / 2); }
+  .tool-btn { min-height: 44px; margin-top: calc(20px + var(--air)); }
+  .tool-files { margin-top: calc(20px + var(--air)); padding-top: 12px; }
+  .tool-files a { min-height: 32px; }
+}
+/* Computer: all four tools side by side, files in one column; heading, cards and the question fit one window. */
+@media (min-width: 1200px) {
+  .section-tools { --air: clamp(0px, (100svh - var(--bar-h) - 724px) / 6, 24px); padding-top: calc(var(--bar-h) + 4px); padding-bottom: 12px; }
+  .section-tools .head { margin-bottom: 16px; }
+  .section-tools .lede { margin-top: 12px; }
+  .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: 16px; }
+  .tool { padding: calc(20px + var(--air)) 24px calc(12px + var(--air) / 2); }
+  .tool:nth-child(n + 3) { margin-top: 0; }
+  .tool > img { top: -12px; width: 82px; }
+  .tool h3 { padding-right: 64px; }
+  .tool-q { margin-top: calc(14px + var(--air)); font-size: clamp(20px, 1.5vw, 24px); }
+  .tool-keep { white-space: normal; }
+  .tool-does { margin-top: calc(10px + var(--air) / 2); }
+  .tool-btn { margin-top: calc(16px + var(--air)); }
+  .tool-files { margin-top: calc(16px + var(--air)); padding-top: 10px; }
+  .tool-files a { min-height: 29px; }
+  .tools-ask { margin-top: 16px; }
+}
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .tools { column-gap: 12px; }
+  .tool { padding-inline: 18px; }
+  .tool h3 { padding-right: 48px; font-size: 14px; letter-spacing: -.01em; }
+  .tool-does { font-size: 14px; letter-spacing: -.01em; }
+  .tool-btn { padding: 0 18px; }
+}
+
+/* Phones: the heading and the four folded cards share one screen, the intro and the question follow them. */
+@media (max-width: 760px) {
+  .section-tools { --air: clamp(0px, (100svh - 726px) / 15, 8px); scroll-margin-top: 40px; }
+  .section-tools .wrap { display: flex; flex-direction: column; }
+  .section-tools .head { display: contents; }
+  .section-tools h2 { margin-bottom: 10px; }
+  .section-tools .lede { order: 1; margin-top: 20px; font-size: 14px; line-height: 1.5; letter-spacing: 0; }
+  .tools-ask { order: 2; margin-top: 16px; }
+  .tools { gap: calc(8px + var(--air)); }
+  .tool { grid-template-columns: auto 1fr; column-gap: 8px; justify-items: stretch; padding: calc(11px + var(--air)) 16px calc(2px + var(--air)); border-radius: 22px; }
+  .tool > * { grid-column: 1 / -1; }
+  .tool > img { right: -14px; top: -10px; width: 104px; }
+  .tool h3 { padding-right: 64px; font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+  .tool-q { margin: 5px 0 var(--air); padding-right: 76px; font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--muted); }
+  .tool-btn { grid-column: 1; align-self: center; min-height: 44px; margin: 4px 0 4px -3px; padding: 0 16px; border: 3px solid transparent; background: #ececf2 padding-box; color: var(--ink); }
+  .tool-btn:hover { background: #e0e0e9 padding-box; }
+  .tool-more { grid-column: 2; justify-self: end; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: 4px 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
+  .tool-more svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s; }
+  .tool-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+  .tool.open .tool-more svg { rotate: 180deg; }
+  .folds .tool:not(.open) :is(.tool-does, .tool-files) { display: none; }
+  html:not(.folds) .tool-more { display: none; }
+  .tool-does { order: 1; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 16px; color: var(--ink); }
+  .tool-files { order: 2; display: flex; flex-wrap: wrap; column-gap: 20px; margin-top: 12px; padding-top: 6px; }
+  .tool-files a { gap: 8px; font-size: 16px; white-space: nowrap; }
+}
+/* The longest button and the toggle share one line. */
+@media (max-width: 385px) {
+  .tool-btn, .tool-more { font-size: 15px; }
+  .tool-btn { padding: 0 13px; }
+}
+@media (max-width: 350px) {
+  .tool-noun { display: none; }
+  .tool > img { right: -16px; width: 72px; }
+  .tool h3, .tool-q { padding-right: 40px; text-wrap: balance; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-btn, .tool-more svg { transition: none; }
 }
